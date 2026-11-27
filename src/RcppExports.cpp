@@ -161,6 +161,28 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// rxc_net_bound2_cpp
+SEXP rxc_net_bound2_cpp(IntegerMatrix dat, bool stats);
+RcppExport SEXP _zzfisher_rxc_net_bound2_cpp(SEXP datSEXP, SEXP statsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type dat(datSEXP);
+    Rcpp::traits::input_parameter< bool >::type stats(statsSEXP);
+    rcpp_result_gen = Rcpp::wrap(rxc_net_bound2_cpp(dat, stats));
+    return rcpp_result_gen;
+END_RCPP
+}
+// rxc_net_bound_lean_cpp
+SEXP rxc_net_bound_lean_cpp(IntegerMatrix dat, bool stats);
+RcppExport SEXP _zzfisher_rxc_net_bound_lean_cpp(SEXP datSEXP, SEXP statsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type dat(datSEXP);
+    Rcpp::traits::input_parameter< bool >::type stats(statsSEXP);
+    rcpp_result_gen = Rcpp::wrap(rxc_net_bound_lean_cpp(dat, stats));
+    return rcpp_result_gen;
+END_RCPP
+}
 // rxc_net_sweep_cpp
 double rxc_net_sweep_cpp(IntegerMatrix dat_in);
 RcppExport SEXP _zzfisher_rxc_net_sweep_cpp(SEXP dat_inSEXP) {
@@ -169,6 +191,16 @@ BEGIN_RCPP
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< IntegerMatrix >::type dat_in(dat_inSEXP);
     rcpp_result_gen = Rcpp::wrap(rxc_net_sweep_cpp(dat_in));
+    return rcpp_result_gen;
+END_RCPP
+}
+// rxc_tree_dp_cpp
+double rxc_tree_dp_cpp(IntegerMatrix dat_in);
+RcppExport SEXP _zzfisher_rxc_tree_dp_cpp(SEXP dat_inSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type dat_in(dat_inSEXP);
+    rcpp_result_gen = Rcpp::wrap(rxc_tree_dp_cpp(dat_in));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -219,7 +251,10 @@ static const R_CallMethodDef CallEntries[] = {
     {"_zzfisher_rx2_tree_memo_cpp", (DL_FUNC) &_zzfisher_rx2_tree_memo_cpp, 1},
     {"_zzfisher_rx2_tree_memo_profile", (DL_FUNC) &_zzfisher_rx2_tree_memo_profile, 1},
     {"_zzfisher_rx2_tree_s4_c", (DL_FUNC) &_zzfisher_rx2_tree_s4_c, 1},
+    {"_zzfisher_rxc_net_bound2_cpp", (DL_FUNC) &_zzfisher_rxc_net_bound2_cpp, 2},
+    {"_zzfisher_rxc_net_bound_lean_cpp", (DL_FUNC) &_zzfisher_rxc_net_bound_lean_cpp, 2},
     {"_zzfisher_rxc_net_sweep_cpp", (DL_FUNC) &_zzfisher_rxc_net_sweep_cpp, 1},
+    {"_zzfisher_rxc_tree_dp_cpp", (DL_FUNC) &_zzfisher_rxc_tree_dp_cpp, 1},
     {"_zzfisher_rxc_tree_memo_cpp", (DL_FUNC) &_zzfisher_rxc_tree_memo_cpp, 1},
     {"_zzfisher_rxck_net_ci_cpp", (DL_FUNC) &_zzfisher_rxck_net_ci_cpp, 1},
     {"_zzfisher_rxck_tree_memo_cpp", (DL_FUNC) &_zzfisher_rxck_tree_memo_cpp, 1},

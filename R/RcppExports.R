@@ -49,8 +49,20 @@
     .Call(`_zzfisher_rx2_tree_s4_c`, dat)
 }
 
+.rxc_net_bound2_cpp <- function(dat, stats = FALSE) {
+    .Call(`_zzfisher_rxc_net_bound2_cpp`, dat, stats)
+}
+
+.rxc_net_bound_lean_cpp <- function(dat, stats = FALSE) {
+    .Call(`_zzfisher_rxc_net_bound_lean_cpp`, dat, stats)
+}
+
 .rxc_net_sweep_cpp <- function(dat_in) {
     .Call(`_zzfisher_rxc_net_sweep_cpp`, dat_in)
+}
+
+.rxc_tree_dp_cpp <- function(dat_in) {
+    .Call(`_zzfisher_rxc_tree_dp_cpp`, dat_in)
 }
 
 .rxc_tree_memo_cpp <- function(dat) {

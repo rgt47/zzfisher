@@ -27,7 +27,10 @@ src/rx2_tree_memo_c_wrapper.cpp
 src/rx2_tree_memo_cpp.cpp
 src/rx2_tree_s4.c
 src/rx2_tree_s4_wrapper.cpp
+src/rxc_net_bound2.cpp
+src/rxc_net_bound_lean.cpp
 src/rxc_net_sweep.cpp
+src/rxc_tree_dp.cpp
 src/rxc_tree_memo.cpp
 src/rxck_net_ci.cpp
 src/rxck_tree_memo.cpp
