@@ -1,5 +1,8 @@
 make_htest <- function(p.value, data_name,
-                       method_detail = "") {
+                       method_detail = "",
+                       test_name = "Fisher's Exact Test for Count Data") {
+  # test_name exists for tests other than Fisher's (net_g2_cpp); its
+  # default keeps every existing caller's output unchanged.
   # Every kernel returns through here, which makes it the one place to
   # insist that what comes back is a p-value. Two of the network
   # kernels returned NaN on a table whose total count overflowed their
@@ -20,10 +23,9 @@ make_htest <- function(p.value, data_name,
   p.value <- min(max(p.value, 0), 1)
 
   method <- if (nzchar(method_detail))
-    paste("Fisher's Exact Test for Count Data",
-          method_detail, sep = " ")
+    paste(test_name, method_detail, sep = " ")
   else
-    "Fisher's Exact Test for Count Data"
+    test_name
   structure(
     list(
       p.value     = p.value,

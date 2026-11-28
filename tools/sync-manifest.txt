@@ -29,6 +29,7 @@ src/rx2_tree_s4.c
 src/rx2_tree_s4_wrapper.cpp
 src/rxc_net_bound2.cpp
 src/rxc_net_bound_lean.cpp
+src/rxc_net_g2.cpp
 src/rxc_net_sweep.cpp
 src/rxc_tree_dp.cpp
 src/rxc_tree_memo.cpp
@@ -37,6 +38,7 @@ src/rxck_tree_memo.cpp
 
 inst/tinytest/test_basic.R
 inst/tinytest/test_ci.R
+inst/tinytest/test_g2.R
 inst/tinytest/test_htest.R
 inst/tinytest/test_power.R
 inst/tinytest/test_power_fast.R

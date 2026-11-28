@@ -57,6 +57,10 @@
     .Call(`_zzfisher_rxc_net_bound_lean_cpp`, dat, stats)
 }
 
+.rxc_net_g2_cpp <- function(dat, stat = "g2", exact2 = TRUE, finish = TRUE, group = TRUE, stats = FALSE) {
+    .Call(`_zzfisher_rxc_net_g2_cpp`, dat, stat, exact2, finish, group, stats)
+}
+
 .rxc_net_sweep_cpp <- function(dat_in) {
     .Call(`_zzfisher_rxc_net_sweep_cpp`, dat_in)
 }

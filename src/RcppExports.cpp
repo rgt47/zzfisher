@@ -183,6 +183,21 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// rxc_net_g2_cpp
+SEXP rxc_net_g2_cpp(IntegerMatrix dat, std::string stat, bool exact2, bool finish, bool group, bool stats);
+RcppExport SEXP _zzfisher_rxc_net_g2_cpp(SEXP datSEXP, SEXP statSEXP, SEXP exact2SEXP, SEXP finishSEXP, SEXP groupSEXP, SEXP statsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type dat(datSEXP);
+    Rcpp::traits::input_parameter< std::string >::type stat(statSEXP);
+    Rcpp::traits::input_parameter< bool >::type exact2(exact2SEXP);
+    Rcpp::traits::input_parameter< bool >::type finish(finishSEXP);
+    Rcpp::traits::input_parameter< bool >::type group(groupSEXP);
+    Rcpp::traits::input_parameter< bool >::type stats(statsSEXP);
+    rcpp_result_gen = Rcpp::wrap(rxc_net_g2_cpp(dat, stat, exact2, finish, group, stats));
+    return rcpp_result_gen;
+END_RCPP
+}
 // rxc_net_sweep_cpp
 double rxc_net_sweep_cpp(IntegerMatrix dat_in);
 RcppExport SEXP _zzfisher_rxc_net_sweep_cpp(SEXP dat_inSEXP) {
@@ -253,6 +268,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_zzfisher_rx2_tree_s4_c", (DL_FUNC) &_zzfisher_rx2_tree_s4_c, 1},
     {"_zzfisher_rxc_net_bound2_cpp", (DL_FUNC) &_zzfisher_rxc_net_bound2_cpp, 2},
     {"_zzfisher_rxc_net_bound_lean_cpp", (DL_FUNC) &_zzfisher_rxc_net_bound_lean_cpp, 2},
+    {"_zzfisher_rxc_net_g2_cpp", (DL_FUNC) &_zzfisher_rxc_net_g2_cpp, 6},
     {"_zzfisher_rxc_net_sweep_cpp", (DL_FUNC) &_zzfisher_rxc_net_sweep_cpp, 1},
     {"_zzfisher_rxc_tree_dp_cpp", (DL_FUNC) &_zzfisher_rxc_tree_dp_cpp, 1},
     {"_zzfisher_rxc_tree_memo_cpp", (DL_FUNC) &_zzfisher_rxc_tree_memo_cpp, 1},

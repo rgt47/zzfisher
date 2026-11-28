@@ -252,6 +252,41 @@ net_ci_cpp <- function(dat) {
   make_htest(pval, dname, '[net_ci_cpp]')
 }
 
+#' Exact conditional likelihood ratio (G^2) test (C++)
+#'
+#' Exact test of independence in an r x c table that orders tables by
+#' the likelihood ratio statistic
+#' \eqn{G^2 = 2 \sum x \log(x / e)}{G^2 = 2 sum x log(x / e)} instead
+#' of by their probability. Both margins are fixed, so the reference
+#' distribution is the same multivariate hypergeometric as in
+#' Fisher's test; the p-value is the probability of the tables whose
+#' \eqn{G^2} is at least the observed value. The computation is the
+#' network used for Fisher's test in r x c tables (version 5), with
+#' \eqn{x \log x}{x log x} in place of \eqn{\log x!}{log x!} as the
+#' cell function. It is the test SAS PROC FREQ computes with
+#' \code{EXACT LRCHI}.
+#'
+#' @param dat Integer matrix (r x c contingency table, c >= 2).
+#' @return An htest object with the observed \eqn{G^2} as
+#'   \code{statistic}.
+#' @export
+net_g2_cpp <- function(dat) {
+  dname <- deparse(substitute(dat))
+  if (.infer_shape(dat) == 'rxck') {
+    stop('net_g2_cpp requires a 2-dimensional table', call. = FALSE)
+  }
+  x <- as.matrix(dat)
+  storage.mode(x) <- 'integer'
+  pval <- .rxc_net_g2_cpp(x)
+  e <- outer(rowSums(x), colSums(x)) / sum(x)
+  pos <- x > 0
+  g2 <- 2 * sum(x[pos] * log(x[pos] / e[pos]))
+  result <- make_htest(pval, dname, '[net_g2_cpp]',
+    test_name = 'Exact Conditional Likelihood Ratio Test')
+  result$statistic <- c(G2 = g2)
+  result
+}
+
 # tree_memo_profile returns a list with $pvalue and profiling fields.
 # The htest gets the profile attached on $profile.
 
