@@ -1,8 +1,8 @@
 # Provenance of the shared kernel sources.
 # Written by tools/sync-to-zzfisher.sh; do not edit by hand.
 source-repo: rgt47/fisherexacttestrx2
-source-commit: 4daee40298b846aab15a8fcc0c0cd828b0cd02c1
-source-uncommitted-files: 10
+source-commit: 3a895dc1822410682d12177ece2155727425bd30
+source-uncommitted-files: 5
 target-repo: rgt47/zzfisher
 target-version: 0.9.3
-synced-at: 2026-11-27 16:27 PST
+synced-at: 2026-11-30 08:29 PST
