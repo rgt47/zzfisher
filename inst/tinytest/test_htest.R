@@ -14,7 +14,8 @@ tree_memo_cpp  = tree_memo_cpp,
 tree_dp_cpp    = tree_dp_cpp,
 net_vander_cpp = net_vander_cpp,
 net_dp_cpp     = net_dp_cpp,
-net_sweep_cpp  = net_sweep_cpp
+net_sweep_cpp  = net_sweep_cpp,
+net_tree_cpp   = net_tree_cpp
 )
 
 for (nm in names(all_fns)) {

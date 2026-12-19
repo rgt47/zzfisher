@@ -6,7 +6,9 @@
 # Internal kernels live in:
 #   R/rx2_*.R          pure-R r x 2 implementations (one per algorithm)
 #   src/rx2_*.{c,cpp}  compiled r x 2 implementations (one per algorithm)
-#   src/rxc_tree_memo.cpp   first-gen r x c kernel (shared by all algos)
+#   src/rxc_tree_memo.cpp   first-gen r x c kernel (tree entry points)
+#   src/rxc_net_bound2.cpp  NetTree, the r x c kernel of net_tree_cpp,
+#                           net_vander_cpp and net_dp_cpp
 #   src/rxck_tree_memo.cpp  first-gen r x c x k kernel (shared by all)
 #
 # First-generation policy: every user-facing dispatcher (tree_memo,
@@ -57,6 +59,14 @@
   .check_counts(dat)
   if (length(d) == 3L) return('rxck')
   if (d[2L] == 2L) 'rx2' else 'rxc'
+}
+
+# NetTree (src/rxc_net_bound2.cpp), the r x c kernel of the network
+# entry points since 2026-12-18; it takes an integer matrix.
+.nettree <- function(dat) {
+  x <- as.matrix(dat)
+  storage.mode(x) <- 'integer'
+  .rxc_net_bound2_cpp(x)
 }
 
 .not_yet <- function(algo, shape) {
@@ -178,7 +188,7 @@ net_vander_cpp <- function(dat) {
   dname <- deparse(substitute(dat))
   pval <- switch(.infer_shape(dat),
     rx2  = .rx2_net_vander_cpp(dat),
-    rxc  = .rxc_tree_memo_cpp(dat),
+    rxc  = .nettree(dat),
     rxck = .rxck_tree_memo_cpp(dat)
   )
   make_htest(pval, dname, '[net_vander_cpp]')
@@ -194,10 +204,37 @@ net_dp_cpp <- function(dat) {
   dname <- deparse(substitute(dat))
   pval <- switch(.infer_shape(dat),
     rx2  = .rx2_net_dp_cpp(dat),
-    rxc  = .rxc_tree_memo_cpp(dat),
+    rxc  = .nettree(dat),
     rxck = .rxck_tree_memo_cpp(dat)
   )
   make_htest(pval, dname, '[net_dp_cpp]')
+}
+
+#' Network algorithm with two tree steps: NetTree (C++)
+#'
+#' Fisher's exact test for an r x c table by the network algorithm of
+#' Mehta and Patel, combined with two steps from the tree algorithms:
+#' group settlement, which adds whole groups of column fills at once
+#' when bounds show that every table below them counts, and an exact
+#' finish of the last two columns by a depth-first search under exact
+#' bounds. Counts are held in floating point, so the routine has no
+#' workspace limit. On the tables timed for the accompanying paper it
+#' was faster than FEXACT (\code{stats::fisher.test}) on all but one
+#' table taking a few microseconds, and took a median of about a
+#' tenth to a fifth of FEXACT's time on tables where FEXACT needs a
+#' millisecond or more. It is the r x c kernel of the other network
+#' entry points (\code{net_vander_cpp}, \code{net_dp_cpp}).
+#'
+#' @param dat Integer matrix (r x 2 or r x c contingency table) or
+#'   3D integer array (r x c x k; routed to the first-generation
+#'   no-three-way-interaction kernel).
+#' @return An htest object matching \code{fisher.test()} output.
+#' @export
+net_tree_cpp <- function(dat) {
+  dname <- deparse(substitute(dat))
+  shape <- .infer_shape(dat)
+  pval <- if (shape == 'rxck') .rxck_tree_memo_cpp(dat) else .nettree(dat)
+  make_htest(pval, dname, '[net_tree_cpp]')
 }
 
 #' Network state-sweep with prefix-class aggregation (C++)

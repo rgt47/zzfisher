@@ -55,6 +55,12 @@
 // total 1,659 the enumeration of one column's fills ran for over an
 // hour without reaching the check between states.
 //
+// Two changes of 2026-12-18 (docs/nettree_prototypes_2026-12-18.md):
+// the insertion of item 11 is also capped at INSERT_MAX classes per
+// run, which removed a sevenfold loss against the network alone on a
+// 2 x 18 table; and margins() builds the states from the longer margin
+// when it is slightly longer and has repeated totals.
+//
 // The exact fallback of version 4 is dropped: the profile found that
 // exact extremes change the classes carried by under 1% on the
 // classical problems.
@@ -74,6 +80,9 @@ const double MERGE_TOL = 1e-10;
 // State keys pack the rows into 64 bits, and the per-row scratch
 // arrays have this size.
 const int MAX_ROWS = 64;
+
+// Longest run of carried classes inserted one at a time (merge_run).
+const size_t INSERT_MAX = 512;
 
 // q: accumulated log-weight of the partial tables in the class;
 // count: their number, on a linear scale.
@@ -546,10 +555,14 @@ class BoundNetwork2 {
 
   // Merges the run cl[b, e), shifted by w and scaled by mult, into
   // the sorted classes v, combining classes whose q differ by less
-  // than MERGE_TOL from the first of their group.
+  // than MERGE_TOL from the first of their group. A short run is
+  // inserted class by class; each insertion moves the tail of v, so
+  // the run length is also capped, or long runs into long lists (two
+  // rows, many columns) cost quadratic time. Any cap from 128 to 2048
+  // gave the same times (docs/nettree_prototypes_2026-12-18.md).
   void merge_run(std::vector<Class>& v, const std::vector<Class>& cl,
                  size_t b, size_t e, double w, double mult) {
-    if (4 * (e - b) < v.size()) {
+    if (4 * (e - b) < v.size() && e - b <= INSERT_MAX) {
       for (; b < e; ++b) {
         const Class x = {cl[b].q + w, cl[b].count * mult};
         const size_t pos = upper_q(v, x.q);
@@ -579,9 +592,24 @@ class BoundNetwork2 {
   }
 };
 
-// Nonzero margins of dat, the shorter set as rows, both ascending;
-// returns false when the test is trivial (fewer than two nonzero
-// rows or columns).
+// Bits needed to hold the largest value of a margin in a state key.
+int key_bits(const std::vector<int>& v) {
+  const int mx = *std::max_element(v.begin(), v.end());
+  int b = 1;
+  while ((int64_t{1} << b) <= mx) ++b;
+  return b;
+}
+
+// Nonzero margins of dat, both ascending, with the margin that forms
+// the states as rows. That is the shorter margin, as in FEXACT, unless
+// the longer one is longer by one to three totals and at least three
+// of its totals repeat: sorted states then merge more permutations,
+// and on such tables the longer margin took a median of a third of
+// the time (development and held-out tables,
+// docs/nettree_prototypes_2026-12-18.md). The switch is skipped when
+// the longer margin would not fit the 64-bit state key.
+// Returns false when the test is trivial (fewer than two nonzero rows
+// or columns).
 bool margins(const IntegerMatrix& dat, std::vector<int>& rows,
              std::vector<int>& cols) {
   int64_t n = 0;
@@ -605,6 +633,13 @@ bool margins(const IntegerMatrix& dat, std::vector<int>& rows,
   if (rows.size() > cols.size()) std::swap(rows, cols);
   std::sort(rows.begin(), rows.end());
   std::sort(cols.begin(), cols.end());
+  const int gap = (int)(cols.size() - rows.size());
+  int repeats = 0;   // cols is sorted, so repeats are adjacent
+  for (size_t j = 1; j < cols.size(); ++j) repeats += cols[j] == cols[j - 1];
+  if (gap >= 1 && gap <= 3 && repeats >= 3 &&
+      cols.size() <= (size_t)MAX_ROWS &&
+      key_bits(cols) * (int)cols.size() <= 64)
+    std::swap(rows, cols);
   return true;
 }
 

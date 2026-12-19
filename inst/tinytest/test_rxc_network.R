@@ -191,3 +191,46 @@ for (kn in names(kernels)) {
 # Nine rows with totals of 300 need 9 bits each, 81 bits in all.
 expect_error(v5(as_int(diag(300, 9))), 'too large',
   info = 'v5: a table whose state needs more than 64 bits is refused')
+
+# 10. Orientation rule of version 5 (2026-12-18): the states are built
+# from the longer margin when it is longer by one to three totals and
+# at least three of its totals repeat. These tables meet the rule; the
+# p-value must not depend on which margin forms the states.
+orient <- list(
+  as_int(rbind(c(2, 1, 0, 1, 2), c(0, 2, 1, 1, 0), c(1, 0, 2, 1, 1))),
+  as_int(rbind(c(3, 0, 1, 2), c(0, 2, 1, 1), c(1, 2, 0, 1))),
+  as_int(rbind(c(1, 0, 1, 0, 2, 0), c(1, 1, 0, 1, 0, 1),
+    c(0, 1, 1, 1, 0, 1))))
+for (i in seq_along(orient)) {
+  x <- orient[[i]]
+  e <- .enum_p(x)
+  expect_true(rel(v5(x), e) < 1e-12,
+    info = sprintf('v5: orientation table %d matches enumeration', i))
+  expect_true(rel(v5(t(x)), e) < 1e-12,
+    info = sprintf('v5: orientation table %d transposed matches', i))
+}
+# The longer margin would need 13 bits for each of five totals (65 in
+# all), so the rule must keep the shorter margin instead of refusing.
+big <- as_int(rbind(c(1500, 1500, 1500, 1500, 1500),
+  c(2000, 2000, 2000, 2000, 2000), c(1000, 1000, 1000, 1000, 1001)))
+expect_silent(pb <- v5(big),
+  info = 'v5: rule falls back to the shorter margin past 64 bits')
+expect_true(pb > 0.99,
+  info = 'v5: near-independent large table gives p near 1')
+
+# 11. The user-facing entry point. net_tree_cpp, and the r x c arms of
+# net_vander_cpp and net_dp_cpp, run NetTree; they must agree with
+# fisher.test on r x c tables, including one the orientation rule
+# flips and one given as a double matrix.
+rxc_tabs <- list(pub$mp2$x, orient[[1]], t(orient[[1]]),
+  matrix(c(3, 1, 0, 2, 2, 1, 0, 4, 1, 2, 0, 3), 3))
+for (i in seq_along(rxc_tabs)) {
+  x <- rxc_tabs[[i]]
+  ref <- stats::fisher.test(x)$p.value
+  for (fn in c("net_tree_cpp", "net_vander_cpp", "net_dp_cpp")) {
+    expect_true(rel(get(fn)(x)$p.value, ref) < 1e-10,
+      info = sprintf("%s agrees with fisher.test on r x c table %d", fn, i))
+  }
+}
+expect_inherits(net_tree_cpp(pub$mp2$x), "htest",
+  info = "net_tree_cpp returns an htest object")

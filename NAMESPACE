@@ -9,6 +9,7 @@ export(net_ci_cpp)
 export(net_dp_cpp)
 export(net_g2_cpp)
 export(net_sweep_cpp)
+export(net_tree_cpp)
 export(net_vander_cpp)
 export(power_table)
 export(ss_fxpower)
@@ -22,7 +23,9 @@ export(tree_memo_cpp)
 export(tree_memo_profile)
 export(tree_s4_c)
 importFrom(Rcpp,sourceCpp)
-importFrom(stats,dbinom)
-importFrom(stats,dhyper)
-importFrom(stats,phyper)
+importFrom(stats,
+  dbinom,
+  dhyper,
+  phyper
+)
 useDynLib(zzfisher, .registration = TRUE)

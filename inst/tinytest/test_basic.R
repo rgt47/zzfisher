@@ -3,7 +3,7 @@
 
 kern <- c("tree_dp", "tree_memo", "tree_memo_c", "tree_memo_cpp",
           "tree_dp_cpp", "tree_s4_c", "net_dp_cpp", "net_sweep_cpp",
-          "net_vander_cpp")
+          "net_vander_cpp", "net_tree_cpp")
 
 # The package ships nine kernels for one quantity. Their whole point is
 # that they agree, so that is what is asserted: against each other and
@@ -148,7 +148,8 @@ for (f in c("net_dp_cpp", "net_vander_cpp")) {
     info = paste(f, "refuses a total beyond its overflow limit"))
 }
 # The kernels that work in logs carry on past it.
-for (f in c("net_sweep_cpp", "tree_memo", "tree_memo_c", "tree_s4_c")) {
+for (f in c("net_sweep_cpp", "tree_memo", "tree_memo_c", "tree_s4_c",
+           "net_tree_cpp")) {
   expect_true(is.finite(get(f)(matrix(rep(6000, 4), 2))$p.value),
     info = paste(f, "handles a large table, working in logs"))
 }
