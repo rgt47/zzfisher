@@ -19,3 +19,5 @@
 ^README\.md$
 ^vignettes$
 ^cran-comments\.md$
+^dev$
+^inst/benchmarks/rxc/results$

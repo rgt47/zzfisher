@@ -1,3 +1,28 @@
+# zzfisher (development version)
+
+## New
+
+* `net_tree_cpp()`: Fisher's exact test for r x c tables by NetTree,
+  the network algorithm combined with two tree steps (group settlement
+  of column fills and an exact finish of the last two columns). It is
+  now also the r x c kernel of `net_vander_cpp()` and `net_dp_cpp()`,
+  which before used the first-generation tree kernel. NetTree packs
+  each network state into a 64-bit key; for a table whose state does
+  not fit, these entry points fall back to the tree kernel.
+* NetTree caps the insertion of short runs of carried classes, which
+  removed a sevenfold slowdown on a wide 2 x 18 table, and builds its
+  states from the longer margin when that margin is longer by one to
+  three totals and at least three of its totals repeat.
+
+## Repository
+
+* This repository is now the only home of the code; the sync from the
+  research workspace `fisherexacttestrx2` is retired. The early r x c
+  network versions and the pure-R reference kernels moved here
+  (internal), with the r x c benchmark suite (`inst/benchmarks/rxc/`)
+  and the research scripts (`dev/`, not built). `test_reference.R`
+  checks every entry point against stored p-values.
+
 # zzfisher 0.9.3
 
 ## Correctness fixes
