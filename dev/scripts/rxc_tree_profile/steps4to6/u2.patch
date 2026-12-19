@@ -1,0 +1,91 @@
+--- rxc_s1.cpp	2026-11-23 09:47:02
++++ rxc_s5.cpp	2026-11-23 09:47:20
+@@ -75,6 +75,9 @@
+   double base2, thr2;
+   bool memo_ok;
+   std::vector<double> col_later;
++  // Per-depth U2 scratch: running best values and per-row counts.
++  std::vector<std::vector<double>> u2F_at;
++  std::vector<std::vector<int>> u2tp_at;
+ };
+ 
+ inline int yidx(const RxcState& s, int i, int j) { return i * s.c + j; }
+@@ -387,6 +390,53 @@
+   const double node_min_const =
+       s.log_const + placed_lp - det_lp - later_conc;
+   const double lm_base = lm - lch(s, rem_pop, s.rresid[i]);
++
++  // U2 (two-column reduction, whitepaper Proposition 7.2), used only
++  // when water-filling fails to skip a child. The later columns are
++  // merged: each row's later cells are bounded by the balanced split
++  // of what it leaves, and the current column keeps its total, so
++  // the open rows are allocated exactly by a greedy merge of their
++  // concave increments. F[K] is that allocation's value above zero
++  // for K units over rows i+1..m-1; the child with value x reads
++  // F[cresid[j] - x]. Children are scanned in increasing x, so the
++  // first request has the largest K. The last row is never placed,
++  // so its residual is recovered from the column totals: an
++  // overstated residual would make U2 invalid.
++  const int nl = s.c - 1 - j;
++  int rlast = 0;
++  for (int jj = j; jj < s.c; ++jj) rlast += s.cresid[jj];
++  for (int a = 0; a < s.m - 1; ++a) rlast -= s.rresid[a];
++  std::vector<double>& F = s.u2F_at[t];
++  std::vector<int>& tp = s.u2tp_at[t];
++  double u2_const = 0.0;
++  int u2_built = -1;
++  auto rres = [&](int a) { return (a == s.m - 1) ? rlast : s.rresid[a]; };
++  auto u2_extend = [&](int kneed) {
++    if (u2_built < 0) {
++      double other = 0.0;
++      for (int a = 0; a < s.m; ++a)
++        if (a != i) other += balanced_split_lp(s, nl, rres(a));
++      u2_const = s.log_const + placed_lp - det_lp + other;
++      F.assign(1, 0.0);
++      tp.assign(s.m, 1);
++      u2_built = 0;
++    }
++    while (u2_built < kneed) {
++      double best = -INFINITY;
++      int ba = -1;
++      for (int a = i + 1; a < s.m; ++a) {
++        const int ta = tp[a], ra = rres(a);
++        if (ta > ra) continue;
++        const double inc = -(s.lf[ta] - s.lf[ta - 1]) +
++          balanced_split_lp(s, nl, ra - ta) -
++          balanced_split_lp(s, nl, ra - ta + 1);
++        if (inc > best) { best = inc; ba = a; }
++      }
++      F.push_back(ba < 0 ? -INFINITY : F.back() + best);
++      if (ba >= 0) ++tp[ba];
++      ++u2_built;
++    }
++  };
+ 
+   bool seen_live = false;
+   for (int x = x_lo; x <= x_up; ++x) {
+@@ -409,8 +459,14 @@
+     if (t == tmax) continue;
+     // SKIP, water-filling certificate (concave in x: two-sided
+     // interval break).
+-    const double bnd = node_const - s.lf[x] +
++    double bnd = node_const - s.lf[x] +
+       water_fill_lp(s, s.cresid[j] - x, caps, q_cur);
++    if (bnd > s.log_thresh) {
++      u2_extend(s.cresid[j] - x);
++      const double u2 = u2_const - s.lf[x] +
++        balanced_split_lp(s, nl, s.rresid[i] - x) + F[s.cresid[j] - x];
++      if (u2 < bnd) bnd = u2;
++    }
+     if (bnd <= s.log_thresh) {
+       s.pval += std::exp(lm_child);
+       ++s.n_skipped;
+@@ -514,6 +570,8 @@
+   s.scratch.assign(2 * (s.m + 1) * (s.a_last + 1), 0.0);
+   s.memo_ok = (s.m - 1) * std::log2((double)s.n + 1.0) < 63.0;
+   s.col_later.assign(s.c, 0.0);
++  s.u2F_at.assign(tmax + 1, std::vector<double>());
++  s.u2tp_at.assign(tmax + 1, std::vector<int>());
+ 
+   traverse(1, tmax, s, 0.0, 0.0, s.n, 0.0);
+ 

@@ -63,10 +63,20 @@
 
 # NetTree (src/rxc_net_bound2.cpp), the r x c kernel of the network
 # entry points since 2026-12-18; it takes an integer matrix.
+#
+# NetTree packs each state into a 64-bit key and refuses tables whose
+# state would not fit (many rows with large totals). The first-
+# generation tree kernel has no such limit, and these entry points
+# answered such tables before NetTree replaced it, so they fall back
+# to it for that case only.
 .nettree <- function(dat) {
   x <- as.matrix(dat)
   storage.mode(x) <- 'integer'
-  .rxc_net_bound2_cpp(x)
+  tryCatch(.rxc_net_bound2_cpp(x), error = function(e) {
+    if (!grepl('64-bit state keys', conditionMessage(e), fixed = TRUE))
+      stop(e)
+    .rxc_tree_memo_cpp(x)
+  })
 }
 
 .not_yet <- function(algo, shape) {
@@ -218,12 +228,11 @@ net_dp_cpp <- function(dat) {
 #' when bounds show that every table below them counts, and an exact
 #' finish of the last two columns by a depth-first search under exact
 #' bounds. Counts are held in floating point, so the routine has no
-#' workspace limit. On the tables timed for the accompanying paper it
-#' was faster than FEXACT (\code{stats::fisher.test}) on all but one
-#' table taking a few microseconds, and took a median of about a
-#' tenth to a fifth of FEXACT's time on tables where FEXACT needs a
-#' millisecond or more. It is the r x c kernel of the other network
-#' entry points (\code{net_vander_cpp}, \code{net_dp_cpp}).
+#' workspace limit. Each state of the network is packed into a 64-bit
+#' key; a table whose state would not fit (many rows with large
+#' totals) is passed to the first-generation tree kernel instead. It
+#' is the r x c kernel of the other network entry points
+#' (\code{net_vander_cpp}, \code{net_dp_cpp}).
 #'
 #' @param dat Integer matrix (r x 2 or r x c contingency table) or
 #'   3D integer array (r x c x k; routed to the first-generation

@@ -234,3 +234,13 @@ for (i in seq_along(rxc_tabs)) {
 }
 expect_inherits(net_tree_cpp(pub$mp2$x), "htest",
   info = "net_tree_cpp returns an htest object")
+# A table whose network state needs more than 64 bits: the kernel
+# refuses it, and the entry points fall back to the tree kernel, as
+# they answered such tables before NetTree became their kernel.
+wide_state <- diag(300, 9)
+for (fn in c("net_tree_cpp", "net_vander_cpp", "net_dp_cpp")) {
+  expect_silent(pv <- get(fn)(wide_state)$p.value,
+    info = sprintf("%s falls back past 64-bit state keys", fn))
+  expect_true(pv >= 0 && pv < 1e-100,
+    info = sprintf("%s: diagonal 9 x 9 table gives a tiny p-value", fn))
+}
