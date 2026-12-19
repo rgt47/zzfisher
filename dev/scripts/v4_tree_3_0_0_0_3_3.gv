@@ -1,0 +1,77 @@
+digraph v4_tree {
+  graph [layout=dot, rankdir=TB, size="10.5,8!", ratio=compress, rotate=90, margin=0, label="v4 Traversal: 3x2 table, n=9, c1=3, P_obs=0.0119, p-value=0.0357\nRows sorted by increasing margin: R=(3,3,3)\nMode path: y*=(1,1,1)", fontsize=12]
+  node [fontsize=7, fixedsize=true, width=0.18, height=0.18]
+  edge [fontsize=6, fontcolor=grey40, arrowsize=0.4, color="#00000060"]
+  nodesep=0.12
+  ranksep=0.45
+
+  root [label="", xlabel="Root\nc1=3 n=9", fillcolor="lightgrey", style="filled", penwidth=1.0, fontcolor="black", shape="circle", width=0.25, height=0.25]
+  n3 [label="", xlabel="y1=3\nS3", fillcolor="lightskyblue", style="filled", penwidth=1.0, fontcolor="black", shape="circle", width=0.18, height=0.18]
+  n3_0 [label=<<FONT POINT-SIZE="6">y2=0<BR/>0.0119</FONT>>, fillcolor="white", style="filled", penwidth=1.0, fontcolor="black", shape="oval", fixedsize=false, width=0.22, height=0.22]
+  n2 [label="", xlabel="y1=2\nS2", fillcolor="lavender", style="filled", penwidth=1.0, fontcolor="black", shape="circle", width=0.18, height=0.18]
+  n2_1 [label=<<FONT POINT-SIZE="6">y2=1<BR/>0.1071</FONT>>, fillcolor="palegreen3", style="filled", penwidth=1.0, fontcolor="black", shape="oval", fixedsize=false, width=0.22, height=0.22]
+  n2_0 [label=<<FONT POINT-SIZE="6">y2=0<BR/>0.1071</FONT>>, fillcolor="palegreen3", style="filled", penwidth=1.0, fontcolor="black", shape="oval", fixedsize=false, width=0.22, height=0.22]
+  n1 [label="", xlabel="y1=1\nS2", fillcolor="lavender", style="filled", penwidth=1.0, fontcolor="black", shape="circle", width=0.18, height=0.18]
+  n1_2 [label=<<FONT POINT-SIZE="6">y2=2<BR/>0.1071</FONT>>, fillcolor="palegreen3", style="filled", penwidth=1.0, fontcolor="black", shape="oval", fixedsize=false, width=0.22, height=0.22]
+  n1_1 [label=<<FONT POINT-SIZE="6">y2=1<BR/>0.3214</FONT>>, fillcolor="palegreen3", style="filled", penwidth=2.5, fontcolor="black", shape="oval", fixedsize=false, width=0.22, height=0.22, color="gold"]
+  n1_0 [label=<<FONT POINT-SIZE="6">y2=0<BR/>0.1071</FONT>>, fillcolor="palegreen3", style="filled", penwidth=1.0, fontcolor="black", shape="oval", fixedsize=false, width=0.22, height=0.22]
+  n0 [label="", xlabel="y1=0", fillcolor="lightgrey", style="filled", penwidth=1.0, fontcolor="black", shape="circle", width=0.18, height=0.18]
+  n0_3 [label=<<FONT POINT-SIZE="6">y2=3<BR/>0.0119</FONT>>, fillcolor="white", style="filled", penwidth=1.0, fontcolor="black", shape="oval", fixedsize=false, width=0.22, height=0.22]
+  n0_2 [label=<<FONT POINT-SIZE="6">y2=2<BR/>0.1071</FONT>>, fillcolor="palegreen3", style="filled", penwidth=1.0, fontcolor="black", shape="oval", fixedsize=false, width=0.22, height=0.22]
+  n0_1 [label=<<FONT POINT-SIZE="6">y2=1<BR/>0.1071</FONT>>, fillcolor="palegreen3", style="filled", penwidth=1.0, fontcolor="black", shape="oval", fixedsize=false, width=0.22, height=0.22]
+  n0_0 [label=<<FONT POINT-SIZE="6">y2=0<BR/>0.0119</FONT>>, fillcolor="white", style="filled", penwidth=1.0, fontcolor="black", shape="oval", fixedsize=false, width=0.22, height=0.22]
+  n3_info [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD BGCOLOR="white"><FONT POINT-SIZE="5">S1 0.1071</FONT></TD></TR><TR><TD BGCOLOR="white"><FONT POINT-SIZE="5">S2 0.0119</FONT></TD></TR><TR><TD BGCOLOR="lightskyblue"><FONT POINT-SIZE="5">S3 0.0119</FONT></TD></TR></TABLE>>, shape=plaintext, style="", fixedsize=false, width=0, height=0, margin=0]
+  n2_info [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD BGCOLOR="white"><FONT POINT-SIZE="5">S1 1.9286</FONT></TD></TR><TR><TD BGCOLOR="lavender"><FONT POINT-SIZE="5">S2 0.1071</FONT></TD></TR><TR><TD BGCOLOR="white"><FONT POINT-SIZE="5">S3 0.1071</FONT></TD></TR></TABLE>>, shape=plaintext, style="", fixedsize=false, width=0, height=0, margin=0]
+  n1_info [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD BGCOLOR="white"><FONT POINT-SIZE="5">S1 4.8214</FONT></TD></TR><TR><TD BGCOLOR="lavender"><FONT POINT-SIZE="5">S2 0.1071</FONT></TD></TR><TR><TD BGCOLOR="white"><FONT POINT-SIZE="5">S3 0.3214</FONT></TD></TR></TABLE>>, shape=plaintext, style="", fixedsize=false, width=0, height=0, margin=0]
+  n0_info [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="1"><TR><TD BGCOLOR="white"><FONT POINT-SIZE="5">S1 2.1429</FONT></TD></TR><TR><TD BGCOLOR="white"><FONT POINT-SIZE="5">S2 0.0119</FONT></TD></TR><TR><TD BGCOLOR="white"><FONT POINT-SIZE="5">S3 0.1071</FONT></TD></TR></TABLE>>, shape=plaintext, style="", fixedsize=false, width=0, height=0, margin=0]
+
+  n3 -> n3_info [style=dotted, arrowhead=none, color=grey70, minlen=0]
+  root -> n3 [label=" 1", minlen=2]
+  n3 -> n3_0 [label=" 2", minlen=2]
+  n2 -> n2_info [style=dotted, arrowhead=none, color=grey70, minlen=0]
+  root -> n2 [label=" 3", minlen=2]
+  n2 -> n2_1 [label=" 4", minlen=2]
+  n2 -> n2_0 [label=" 5", minlen=2]
+  n1 -> n1_info [style=dotted, arrowhead=none, color=grey70, minlen=0]
+  root -> n1 [label=" 6", minlen=2]
+  n1 -> n1_2 [label=" 7", minlen=2]
+  n1 -> n1_1 [label=" 8", minlen=2]
+  n1 -> n1_0 [label=" 9", minlen=2]
+  n0 -> n0_info [style=dotted, arrowhead=none, color=grey70, minlen=0]
+  root -> n0 [label=" 10", minlen=2]
+  n0 -> n0_3 [label=" 11", minlen=2]
+  n0 -> n0_2 [label=" 12", minlen=2]
+  n0 -> n0_1 [label=" 13", minlen=2]
+  n0 -> n0_0 [label=" 14", minlen=2]
+
+  {rank=same; n3; n3_info}
+  {rank=same; n2; n2_info}
+  {rank=same; n1; n1_info}
+  {rank=same; n0; n0_info}
+
+  subgraph cluster_obs {
+    label="Observed Table\nRows sorted by margin" fontsize=10
+    style=dashed color=grey60
+    obs_tbl [shape=plaintext, style="", fixedsize=false, label=<
+      <TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+      <TR><TD ALIGN="RIGHT">3</TD><TD ALIGN="RIGHT">0</TD></TR>
+      <TR><TD ALIGN="RIGHT">0</TD><TD ALIGN="RIGHT">3</TD></TR>
+      <TR><TD ALIGN="RIGHT">0</TD><TD ALIGN="RIGHT">3</TD></TR>
+      <TR><TD BGCOLOR="grey90"><B>3</B></TD><TD BGCOLOR="grey90"><B>6</B></TD></TR>
+      <TR><TD BGCOLOR="grey90" COLSPAN="2">P<SUB>obs</SUB> = 0.0119</TD></TR>
+      <TR><TD BGCOLOR="grey90" COLSPAN="2">p-value = 0.0357</TD></TR>
+      </TABLE>
+    >]
+  }
+
+
+  legend [shape=plaintext, style="", fixedsize=false, label=<
+    <TABLE BORDER="0" CELLBORDER="0" CELLSPACING="4" CELLPADDING="0">
+    <TR><TD BGCOLOR="gold" BORDER="1" CELLPADDING="6"><FONT COLOR="black" POINT-SIZE="8">Mode<BR/>path</FONT></TD><TD BGCOLOR="lightgrey" BORDER="1" CELLPADDING="6"><FONT COLOR="black" POINT-SIZE="8">Visited</FONT></TD><TD BGCOLOR="salmon" BORDER="1" CELLPADDING="6"><FONT COLOR="black" POINT-SIZE="8">S1<BR/>prefix×sufmax</FONT></TD><TD BGCOLOR="lavender" BORDER="1" CELLPADDING="6"><FONT COLOR="black" POINT-SIZE="8">S2<BR/>find-min</FONT></TD><TD BGCOLOR="lightskyblue" BORDER="1" CELLPADDING="6"><FONT COLOR="black" POINT-SIZE="8">S3<BR/>find-max</FONT></TD><TD BGCOLOR="palegreen3" BORDER="1" CELLPADDING="6"><FONT COLOR="black" POINT-SIZE="8">Leaf<BR/>P&gt;P<SUB>obs</SUB></FONT></TD><TD BGCOLOR="white" BORDER="1" CELLPADDING="6"><FONT COLOR="black" POINT-SIZE="8">Leaf<BR/>P≤P<SUB>obs</SUB></FONT></TD></TR>
+    <TR><TD COLSPAN="7" ALIGN="LEFT"><FONT POINT-SIZE="7">Boxes show S1=prefix×sufmax, S2=find_min, S3=find_max. Pruned when S1≤P<SUB>obs</SUB>, S2&gt;P<SUB>obs</SUB>, or S3≤P<SUB>obs</SUB>.</FONT></TD></TR>
+    </TABLE>
+  >]
+
+  n3_0 -> legend [style=invis, minlen=2]
+
+}

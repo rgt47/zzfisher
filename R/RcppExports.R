@@ -49,6 +49,10 @@
     .Call(`_zzfisher_rx2_tree_s4_c`, dat)
 }
 
+.rxc_net_bound_cpp <- function(dat, exact_fallback = FALSE, stats = FALSE) {
+    .Call(`_zzfisher_rxc_net_bound_cpp`, dat, exact_fallback, stats)
+}
+
 .rxc_net_bound2_cpp <- function(dat, stats = FALSE) {
     .Call(`_zzfisher_rxc_net_bound2_cpp`, dat, stats)
 }
@@ -57,8 +61,20 @@
     .Call(`_zzfisher_rxc_net_bound_lean_cpp`, dat, stats)
 }
 
+.rxc_net_fast_cpp <- function(dat, orient = 0L, stats = FALSE) {
+    .Call(`_zzfisher_rxc_net_fast_cpp`, dat, orient, stats)
+}
+
 .rxc_net_g2_cpp <- function(dat, stat = "g2", exact2 = TRUE, finish = TRUE, group = TRUE, stats = FALSE) {
     .Call(`_zzfisher_rxc_net_g2_cpp`, dat, stat, exact2, finish, group, stats)
+}
+
+.rxc_net_simple_cpp <- function(dat) {
+    .Call(`_zzfisher_rxc_net_simple_cpp`, dat)
+}
+
+.rxc_net_simple2_cpp <- function(dat, stats = FALSE) {
+    .Call(`_zzfisher_rxc_net_simple2_cpp`, dat, stats)
 }
 
 .rxc_net_sweep_cpp <- function(dat_in) {

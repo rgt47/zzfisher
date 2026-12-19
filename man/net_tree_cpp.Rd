@@ -21,10 +21,9 @@ group settlement, which adds whole groups of column fills at once
 when bounds show that every table below them counts, and an exact
 finish of the last two columns by a depth-first search under exact
 bounds. Counts are held in floating point, so the routine has no
-workspace limit. On the tables timed for the accompanying paper it
-was faster than FEXACT (\code{stats::fisher.test}) on all but one
-table taking a few microseconds, and took a median of about a
-tenth to a fifth of FEXACT's time on tables where FEXACT needs a
-millisecond or more. It is the r x c kernel of the other network
-entry points (\code{net_vander_cpp}, \code{net_dp_cpp}).
+workspace limit. Each state of the network is packed into a 64-bit
+key; a table whose state would not fit (many rows with large
+totals) is passed to the first-generation tree kernel instead. It
+is the r x c kernel of the other network entry points
+(\code{net_vander_cpp}, \code{net_dp_cpp}).
 }
