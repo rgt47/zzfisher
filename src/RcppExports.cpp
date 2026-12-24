@@ -267,6 +267,17 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// rxc_net_prod_cpp
+SEXP rxc_net_prod_cpp(IntegerMatrix dat, bool stats);
+RcppExport SEXP _zzfisher_rxc_net_prod_cpp(SEXP datSEXP, SEXP statsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::traits::input_parameter< IntegerMatrix >::type dat(datSEXP);
+    Rcpp::traits::input_parameter< bool >::type stats(statsSEXP);
+    rcpp_result_gen = Rcpp::wrap(rxc_net_prod_cpp(dat, stats));
+    return rcpp_result_gen;
+END_RCPP
+}
 // rxc_net_tree_cpp
 SEXP rxc_net_tree_cpp(IntegerMatrix dat, bool stats);
 RcppExport SEXP _zzfisher_rxc_net_tree_cpp(SEXP datSEXP, SEXP statsSEXP) {
@@ -344,6 +355,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_zzfisher_rxc_net_lazy_cpp", (DL_FUNC) &_zzfisher_rxc_net_lazy_cpp, 3},
     {"_zzfisher_rxc_net_only_cpp", (DL_FUNC) &_zzfisher_rxc_net_only_cpp, 2},
     {"_zzfisher_rxc_net_plain_cpp", (DL_FUNC) &_zzfisher_rxc_net_plain_cpp, 1},
+    {"_zzfisher_rxc_net_prod_cpp", (DL_FUNC) &_zzfisher_rxc_net_prod_cpp, 2},
     {"_zzfisher_rxc_net_tree_cpp", (DL_FUNC) &_zzfisher_rxc_net_tree_cpp, 2},
     {"_zzfisher_rxc_tree_twocol_cpp", (DL_FUNC) &_zzfisher_rxc_tree_twocol_cpp, 1},
     {"_zzfisher_rxc_tree_walk_cpp", (DL_FUNC) &_zzfisher_rxc_tree_walk_cpp, 1},

@@ -85,6 +85,10 @@
     .Call(`_zzfisher_rxc_net_plain_cpp`, dat)
 }
 
+.rxc_net_prod_cpp <- function(dat, stats = FALSE) {
+    .Call(`_zzfisher_rxc_net_prod_cpp`, dat, stats)
+}
+
 .rxc_net_tree_cpp <- function(dat, stats = FALSE) {
     .Call(`_zzfisher_rxc_net_tree_cpp`, dat, stats)
 }

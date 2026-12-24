@@ -80,6 +80,20 @@
   })
 }
 
+# net_prod (src/rxc_net_prod.cpp) is net_tree computed with products
+# instead of logarithms. It is more accurate, but refuses tables whose
+# products would underflow and tables with very large totals; those go
+# to net_tree. No entry point uses it yet.
+.net_prod <- function(dat) {
+  x <- as.matrix(dat)
+  storage.mode(x) <- 'integer'
+  refused <- 'out of range for products|64-bit state keys'
+  tryCatch(.rxc_net_prod_cpp(x), error = function(e) {
+    if (!grepl(refused, conditionMessage(e))) stop(e)
+    .net_tree(x)
+  })
+}
+
 .not_yet <- function(algo, shape) {
   stop(sprintf("'%s' is not yet implemented for %s tables",
                algo, shape),

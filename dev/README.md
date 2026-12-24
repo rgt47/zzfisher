@@ -35,7 +35,9 @@ start the timing scripts with `env -u MallocSpaceEfficient`.
 
 `python/net_scan.py` is Fisher's exact test for r x 2 tables in integer
 arithmetic, in under 30 code lines. It is slow but exact, and shares no
-code with the package. `python/test_net_scan.py` tests it.
+code with the package. `python/net_exact.py` does the same for r x c
+tables. `python/test_net_scan.py` and `python/test_net_exact.py` test
+them.
 
 ## Contents
 

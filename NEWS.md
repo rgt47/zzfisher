@@ -24,6 +24,14 @@
   With two or three levels of the other variable and a total above 300
   it still runs `net_tree`.
 
+* New internal kernel `rxc_net_prod.cpp`: the algorithm of `net_tree`
+  computed with products of binomial probabilities instead of sums of
+  logarithms, and with a compensated sum. Its largest relative error on
+  493 exact p-values is about 2e-15. A table outside its range goes to
+  `net_tree`. No entry point uses it yet.
+* `test_rxc_net_prod.R` checks `net_prod` and `net_tree` against p-values
+  computed in integer arithmetic (`tools/make-exact-rxc.py`).
+
 ## Internal names
 
 * Kernels are now named by table shape, method and distinguishing
