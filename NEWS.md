@@ -58,6 +58,14 @@
   with many rows, and agrees with exact arithmetic to about 1e-15; the
   earlier version was off by up to 3e-11. That version stays as the
   internal `rx2_net_sweep_log.cpp`.
+* `net_sweep` returned p = 1 on some tables with about 700 or more
+  rows, because its counts of partial tables overflowed. It now carries
+  probabilities instead. When the observed table is too improbable for
+  products of probabilities, it returns 0 if the p-value is below the
+  smallest double and otherwise stops with an error. `tree_scan` makes
+  the same check.
+* `net_sweep` and `tree_scan` crashed on tables with a total above the
+  integer limit. They now stop with an error, also on `NA`.
 * `net_sweep` now checks for a user interrupt, so a long run can be
   stopped.
 * `test_rx2_exact.R` checks two r x 2 kernels against p-values computed

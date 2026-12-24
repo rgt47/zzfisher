@@ -4,12 +4,12 @@
 // The table is filled one row at a time. The state after k rows is the
 // number a of outcomes still to be placed. Partial tables that reach
 // the same state have the same completions, so they are kept together,
-// as a sorted list of records (product so far, number of tables).
+// as a sorted list of records (product so far, probability).
 //
 // With both margins fixed, P(y) is proportional to the product over
 // rows of choose(r_k, y_k). A backward pass tabulates for every state
-// the largest (hi), the smallest (lo) and the sum (all) of the products
-// over its completions. The forward pass moves each record one row on.
+// the largest (hi) and the smallest (lo) product over its completions,
+// and their probability (all). The forward pass moves each record one row on.
 // If even its largest completion is no more probable than the observed
 // table, the whole family counts and its sum is added. If its smallest
 // completion is more probable, the record is dropped. Otherwise it is
@@ -22,22 +22,31 @@
 // comparison. With odds = c / (n - c) the factors near the expected
 // counts are close to 1, however large the rows are.
 //
+// Probabilities use the same factors divided by their row sum. They
+// are carried next to the products, instead of counts of tables, which
+// overflowed on tables with about 700 rows.
+//
 // Storage grows with the number of records; there is no workspace.
 
 #include <Rcpp.h>
+#include "rx2_checks.h"
 #include <algorithm>
+#include <numeric>
 #include <utility>
 #include <vector>
 
 namespace {
-struct Record { double q, n; };  // product so far; partial tables
+struct Record { double q, u; };  // product so far; probability
 
 struct Sweep {
   int m, c, w;                      // rows; outcomes; table width c + 1
   std::vector<int> r, R;            // row totals; totals of rows k..m-1
-  std::vector<double> hi, lo, all;  // max, min, sum over completions
+  std::vector<double> hi, lo, all;  // max, min, probability of completions
   std::vector<std::vector<double>> g;  // row factors, largest = 1
-  double t = 1.0 + 3.45254e-7;      // threshold on the product
+  std::vector<double> s;            // 1 / sum of the factors of a row
+  double log_s = 0.0;               // sum of their logs
+  Threshold obs;
+  double t;                         // threshold on the product
   size_t work = 0;                  // steps since the last interrupt check
 
   // Let the user stop a long run; rare enough to cost nothing.
@@ -65,11 +74,14 @@ struct Sweep {
         f[y + 1] = f[y] * (n - y) / (y + 1) * odds;
       for (int y = mode; y > 0; --y)
         f[y - 1] = f[y] * y / ((n - y + 1) * odds);
-      t *= f[x.second];
+      obs.add_row(n, f[x.second]);
+      s.push_back(1.0 / std::accumulate(f.begin(), f.end(), 0.0));
+      log_s += std::log(s.back());
       r.push_back(n);
       g.push_back(std::move(f));
     }
     for (int k = m - 1; k >= 0; --k) R[k] = R[k + 1] + r[k];
+    t = obs.t;
     bounds();
   }
   // Row k from row k + 1, only for the totals that can occur.
@@ -87,7 +99,7 @@ struct Sweep {
         for (int a = std::max(a0, y); a <= std::min(a1, y + R[k + 1]); ++a) {
           H[a] = std::max(H[a], g[k][y] * H[w + a - y]);
           L[a] = std::min(L[a], g[k][y] * L[w + a - y]);
-          S[a] += g[k][y] * S[w + a - y];
+          S[a] += g[k][y] * s[k] * S[w + a - y];
         }
       }
     }
@@ -96,26 +108,27 @@ struct Sweep {
   std::vector<double> e, sum;
 
   // Merge the records b..e, scaled by f, into the sorted list d.
-  // Records whose products agree to 1e-12 become one.
+  // Records whose products agree to 1e-12 become one. fu scales the
+  // probabilities.
   void merge(std::vector<Record>& d, const Record* b, const Record* end,
-             double f) {
+             double f, double fu) {
     if (d.empty()) {
       d.reserve(end - b);
-      for (; b < end; ++b) d.push_back({b->q * f, b->n});
+      for (; b < end; ++b) d.push_back({b->q * f, b->u * fu});
       return;
     }
     tmp.clear();
-    auto put = [&](double q, double n) {
+    auto put = [&](double q, double u) {
       if (!tmp.empty() && q - tmp.back().q <= 1e-12 * tmp.back().q)
-        tmp.back().n += n * (q / tmp.back().q);
+        tmp.back().u += u;
       else
-        tmp.push_back({q, n});
+        tmp.push_back({q, u});
     };
     for (const Record& x : d) {
-      for (; b < end && b->q * f < x.q; ++b) put(b->q * f, b->n);
-      put(x.q, x.n);
+      for (; b < end && b->q * f < x.q; ++b) put(b->q * f, b->u * fu);
+      put(x.q, x.u);
     }
-    for (; b < end; ++b) put(b->q * f, b->n);
+    for (; b < end; ++b) put(b->q * f, b->u * fu);
     d.assign(tmp.begin(), tmp.end());
   }
   // Two rows left: sort the products of their factors once, then each
@@ -128,11 +141,12 @@ struct Sweep {
       e.push_back(g[k][y] * g[k + 1][a - y]);
     std::sort(e.begin(), e.end());
     for (double x : e) sum.push_back(sum.back() + x);
+    const double s2 = s[k] * s[k + 1];
     double p = 0.0;
     size_t j = e.size();
     for (const Record& x : recs) {
       while (j > 0 && x.q * e[j - 1] > t) --j;
-      p += x.n * x.q * sum[j];
+      p += x.u * s2 * sum[j];
     }
     return p;
   }
@@ -147,15 +161,15 @@ struct Sweep {
         const Record *b = now[a].data(), *end = b + now[a].size();
         for (int y = std::max(0, a - R[k + 1]); y <= std::min(r[k], a); ++y) {
           const int i = (k + 1) * w + a - y;
-          const double f = g[k][y], h = f * hi[i], l = f * lo[i];
+          const double f = g[k][y], fu = f * s[k], h = f * hi[i], l = f * lo[i];
           const Record* x = b;
-          double s = 0.0;
-          for (; x < end && x->q * h <= t; ++x) s += x->n * x->q;
-          p += s * f * all[i];             // every completion counts
+          double u = 0.0;
+          for (; x < end && x->q * h <= t; ++x) u += x->u;
+          p += u * fu * all[i];             // every completion counts
           const Record* z = x;
           while (z < end && z->q * l <= t) ++z;
           tick((z - b) + next[a - y].size());
-          if (x < z) merge(next[a - y], x, z, f);  // some count
+          if (x < z) merge(next[a - y], x, z, f, fu);  // some count
         }
         now[a].clear();
       }
@@ -168,10 +182,10 @@ struct Sweep {
 
 // [[Rcpp::export(name = ".rx2_net_sweep_cpp", rng = false)]]
 double rx2_net_sweep_cpp(const Rcpp::IntegerMatrix &dat) {
-  if (dat.ncol() != 2) Rcpp::stop("dat must have exactly 2 columns");
-  if (Rcpp::is_true(Rcpp::any(dat < 0)))
-    Rcpp::stop("dat entries must be non-negative");
+  check_rx2_counts(dat);
   if (dat.nrow() < 2) return 1.0;
   Sweep s(dat);
-  return s.c == 0 ? 1.0 : std::min(1.0, s.sweep() / s.all[s.c]);
+  if (s.c == 0) return 1.0;
+  if (s.obs.p_is_zero(std::log(s.all[s.c]) - s.log_s)) return 0.0;
+  return std::min(1.0, s.sweep() / s.all[s.c]);
 }

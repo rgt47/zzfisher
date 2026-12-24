@@ -43,6 +43,37 @@ for (i in 1:40) {
     info = 'order of rows and columns changes nothing')
 }
 
+# Long tables of rows with total 2. The p-value has a closed sum over
+# the number of rows (1, 1), which is the only thing that varies.
+long_table <- function(a, b, o) {
+  matrix(rep(c(2L, 0L, 1L, 0L, 2L, 1L), rep(c(a, b, o), 2)), ncol = 2)
+}
+long_p <- function(a, b, o) {
+  n1 <- seq(o %% 2, 2 * min(a, b) + o, 2)
+  n2 <- (2 * a + o - n1) / 2
+  n0 <- a + b + o - n1 - n2
+  lw <- n1 * log(2) - lgamma(n1 + 1) - lgamma(n2 + 1) - lgamma(n0 + 1)
+  w <- exp(lw - max(lw))
+  sum(w[n1 <= o]) / sum(w)
+}
+for (z in list(c(185, 185, 290), c(195, 195, 310), c(220, 220, 360),
+               c(200, 150, 400), c(180, 200, 420))) {
+  want <- do.call(long_p, as.list(z))
+  got <- kernels$net_sweep(do.call(long_table, as.list(z)))
+  expect_true(abs(got / want - 1) < 1e-9,
+    info = paste('long table with', sum(z), 'rows'))
+}
+expect_error(kernels$net_sweep(long_table(520, 520, 60)), 'out of range',
+  info = 'products would underflow: an error, not a wrong p-value')
+expect_identical(kernels$net_sweep(cbind(c(600L, 0L), c(0L, 600L))), 0,
+  info = 'p-value below the smallest double')
+for (k in names(kernels)) {
+  expect_error(kernels[[k]](cbind(c(1000000L, 1100000000L, 5L),
+    c(1000000L, 5L, 1100000000L))), 'total too large',
+    info = paste(k, 'refuses a total above the integer limit'))
+  expect_error(kernels[[k]](cbind(c(NA, 1L), c(2L, 3L))), 'NA')
+}
+
 # A table that would run for minutes must stop when asked. Rcpp turns
 # the time limit into an interrupt.
 r <- c(400L, 310L, 520L, 280L, 450L, 390L, 350L, 470L, 430L)

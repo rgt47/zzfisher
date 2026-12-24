@@ -20,6 +20,7 @@
 // counts are close to 1, so the products of probable tables neither
 // overflow nor underflow, however large the rows are.
 #include <Rcpp.h>
+#include "rx2_checks.h"
 #include <algorithm>
 #include <vector>
 
@@ -66,7 +67,7 @@ struct Tree {
 
 // [[Rcpp::export(name = ".rx2_tree_scan_cpp", rng = false)]]
 double rx2_tree_scan_cpp(const Rcpp::IntegerMatrix &dat) {
-  if (dat.ncol() != 2) Rcpp::stop("Input must be an r x 2 matrix");
+  check_rx2_counts(dat);
   Tree s;
   s.m = dat.nrow();
   const int c0 = Rcpp::sum(dat(Rcpp::_, 0)), c1 = Rcpp::sum(dat(Rcpp::_, 1));
@@ -78,7 +79,7 @@ double rx2_tree_scan_cpp(const Rcpp::IntegerMatrix &dat) {
     rows.push_back({dat(i, 0) + dat(i, 1), dat(i, col)});
   std::sort(rows.begin(), rows.end());
   s.w = c + 1;
-  s.t = 1.0 + 3.45254e-7;
+  Threshold obs;
   s.R.assign(s.m + 1, 0);
   for (const auto& x : rows) {
     const int r = x.first, mode = (r + 1.0) * c / (c0 + c1);
@@ -86,10 +87,13 @@ double rx2_tree_scan_cpp(const Rcpp::IntegerMatrix &dat) {
     for (int y = mode; y < r; ++y) g[y + 1] = g[y] * (r - y) / (y + 1) * odds;
     for (int y = mode; y > 0; --y) g[y - 1] = g[y] * y / (r - y + 1) / odds;
     s.r.push_back(r);
-    s.t *= g[x.second];
+    obs.add_row(r, g[x.second]);
     s.g.push_back(g);
   }
   for (int k = s.m - 1; k >= 0; --k) s.R[k] = s.R[k + 1] + s.r[k];
+  s.t = obs.t;
   s.bounds(c);
+  if (!std::isfinite(s.all[c])) Rcpp::stop("table has too many rows");
+  if (obs.p_is_zero(std::log(s.all[c]))) return 0.0;
   return std::min(1.0, s.walk(0, c, 1.0) / s.all[c]);
 }
