@@ -5,9 +5,9 @@ library(tinytest)
 # point that runs the same kernel.
 
 rel <- function(a, b) abs(a - b) / b
-methods <- c('auto', 'net_tree', 'net_sweep', 'tree_peak', 'tree_walk',
-             'tree_twocol')
-two_col <- c('net_sweep', 'tree_peak')
+methods <- c('auto', 'net_tree', 'net_sweep', 'tree_scan', 'tree_peak',
+             'tree_walk', 'tree_twocol')
+two_col <- c('net_sweep', 'tree_scan', 'tree_peak')
 
 tabs <- list(
   tall = cbind(c(3, 0, 5, 2, 4), c(1, 6, 2, 2, 0)),
@@ -37,6 +37,20 @@ expect_true(grepl('[net_tree]', res$method, fixed = TRUE),
   info = 'auto reports the algorithm it ran')
 expect_error(exact_test(tabs$general, method = 'no_such'))
 expect_error(exact_test(matrix(c(-1, 2, 3, 4), 2)), 'negative')
+
+# The tree_scan kernel does not check its counts; exact_test() does.
+scan <- function(x) exact_test(x, method = 'tree_scan')
+expect_identical(scan(tabs$tall)$p.value, scan(tabs$wide)$p.value,
+  info = 'tree_scan gives the same p-value in either orientation')
+expect_true(grepl('[tree_scan]', scan(tabs$tall)$method, fixed = TRUE))
+expect_error(scan(cbind(c(1, -1), c(2, 3))), 'negative')
+expect_error(scan(cbind(c(1.5, 1), c(2, 3))), 'whole-number')
+expect_error(scan(cbind(c(NA, 1), c(2, 3))), 'NA')
+expect_identical(scan(cbind(c(0, 0), c(2, 3)))$p.value, 1,
+  info = 'an empty column leaves one table')
+expect_true(rel(scan(cbind(c(0, 4, 1), c(0, 1, 5)))$p.value,
+  fisher.test(cbind(c(4, 1), c(1, 5)))$p.value) < 1e-12,
+  info = 'an empty row changes nothing')
 
 g2 <- exact_g2_test(tabs$general)
 old <- net_g2_cpp(tabs$general)

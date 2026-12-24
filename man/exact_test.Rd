@@ -6,7 +6,8 @@
 \usage{
 exact_test(
   dat,
-  method = c("auto", "net_tree", "net_sweep", "tree_peak", "tree_walk", "tree_twocol")
+  method = c("auto", "net_tree", "net_sweep", "tree_scan", "tree_peak", "tree_walk",
+    "tree_twocol")
 )
 }
 \arguments{
@@ -30,6 +31,9 @@ accept.
 table too large for its state keys goes to \code{'tree_walk'}.}
 \item{\code{'net_sweep'}}{Network that sweeps row by row. Needs
 two rows or two columns.}
+\item{\code{'tree_scan'}}{Short tree search with exact bounds, row
+by row. Needs two rows or two columns. Fast on small tables; its
+time grows quickly with the number of levels.}
 \item{\code{'tree_peak'}}{Tree search outward from the most
 probable value. Needs two rows or two columns, and at most 20
 levels of the other variable.}

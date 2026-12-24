@@ -27,7 +27,8 @@ These run against the current package. They take an installed build from
 
 `rx2_setup.R` and `rx2_bench_protocol.R` hold the shared paths and timing
 protocol. `ZZFISHER_TREE` chooses the tree kernel (`scan` or `peak`) in
-`benchmark_net_sweep.R` and `benchmark_published_tables.R`. On macOS,
+`benchmark_net_sweep.R`, `benchmark_published_tables.R` and
+`benchmark_workspace_fallback.R`. On macOS,
 start the timing scripts with `env -u MallocSpaceEfficient`.
 
 ## Contents

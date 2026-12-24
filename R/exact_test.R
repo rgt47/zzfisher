@@ -40,6 +40,9 @@
 #'     table too large for its state keys goes to \code{'tree_walk'}.}
 #'   \item{\code{'net_sweep'}}{Network that sweeps row by row. Needs
 #'     two rows or two columns.}
+#'   \item{\code{'tree_scan'}}{Short tree search with exact bounds, row
+#'     by row. Needs two rows or two columns. Fast on small tables; its
+#'     time grows quickly with the number of levels.}
 #'   \item{\code{'tree_peak'}}{Tree search outward from the most
 #'     probable value. Needs two rows or two columns, and at most 20
 #'     levels of the other variable.}
@@ -60,8 +63,8 @@
 #' exact_test(x, method = 'tree_twocol')
 #' @export
 exact_test <- function(dat, method = c('auto', 'net_tree', 'net_sweep',
-                                       'tree_peak', 'tree_walk',
-                                       'tree_twocol')) {
+                                       'tree_scan', 'tree_peak',
+                                       'tree_walk', 'tree_twocol')) {
   dname <- deparse1(substitute(dat))
   method <- match.arg(method)
   .need_2d(dat, 'exact_test()')
@@ -69,6 +72,7 @@ exact_test <- function(dat, method = c('auto', 'net_tree', 'net_sweep',
   pval <- switch(method,
     net_tree    = .net_tree(dat),
     net_sweep   = .rx2_net_sweep_cpp(.as_two_columns(dat, method)),
+    tree_scan   = .rx2_tree_scan_cpp(.as_two_columns(dat, method)),
     tree_peak   = .rx2_tree_peak_c(.as_two_columns(dat, method)),
     tree_walk   = .rxc_tree_walk_cpp(dat),
     tree_twocol = .rxc_tree_twocol_cpp(dat)

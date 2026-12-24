@@ -4,17 +4,16 @@
 #
 # stats::fisher.test() aborts with the FEXACT 'LDSTP too small'
 # error on some moderate tables at its default workspace, while
-# tree_memo_c() completes them. A user can instead enlarge the
-# workspace. This driver locates the failing tables, then for each
+# the tree kernel (ZZFISHER_TREE) completes them. A user can instead
+# enlarge the workspace. This driver locates the failing tables, then for each
 # one reports
-#   - the run time of tree_memo_c(),
+#   - the run time of the tree kernel,
 #   - the run time of fisher.test() at the smallest workspace on
 #     the grid below that succeeds,
 #   - that workspace,
-# (tree_memo_c() runs the tree_peak kernel, whatever ZZFISHER_TREE is)
 # so that the fallback can be weighed against the tuning remedy.
 # Both sides are timed wrapper-inclusive (fisher.test against
-# tree_memo_c()), as a user would call them.
+# exact_test()), as a user would call them.
 #
 # Revised 2026-11-19 (protocol of rx2_bench_protocol.R):
 #   - all tables are drawn before any timing; microbenchmark()
@@ -27,7 +26,7 @@
 #   - the traversal's p-value is checked against fisher.test's in
 #     relative terms, not only in absolute terms.
 # Revised 2026-11-25: the two-column network routine
-# (net_sweep_cpp(), also wrapper-inclusive) is timed beside the other
+# (net_sweep, also wrapper-inclusive) is timed beside the other
 # two, interleaved in the same call, and its p-value is checked; the
 # study moves to the m x 2 paper, which is about that routine.
 #
@@ -43,8 +42,12 @@
 here <- dirname(normalizePath(sub("^--file=", "",
   grep("^--file=", commandArgs(FALSE), value = TRUE))))
 source(file.path(here, "rx2_bench_protocol.R"))
-tree_memo_c <- get("tree_memo_c", asNamespace("zzfisher"))
-net_sweep_cpp <- get("net_sweep_cpp", asNamespace("zzfisher"))
+# Both through exact_test(), so that their R overhead is the same.
+tree_method <- paste0("tree_", tree_name)
+tree_p <- eval(bquote(function(x) {
+  exact_test(x, method = .(tree_method))$p.value
+}))
+sweep_p <- function(x) exact_test(x, method = "net_sweep")$p.value
 
 set.seed(20260802)
 
@@ -80,8 +83,8 @@ time_pair <- function(dat, w_min) {
   force(dat)
   force(w_min)
   bench_set(list(
-    tree = function() tree_memo_c(dat)$p.value,
-    sweep = function() net_sweep_cpp(dat)$p.value,
+    tree = function() tree_p(dat),
+    sweep = function() sweep_p(dat),
     fisher = function() fisher.test(dat, workspace = w_min)$p.value), 5L)
 }
 
@@ -107,7 +110,7 @@ for (d in drawn) {
     sweep_sec = NA_real_, ratio_sweep = NA_real_,
     rel_diff_sweep = NA_real_)
   if (!is.na(w_min)) {
-    p_tree <- tree_memo_c(dat)$p.value
+    p_tree <- tree_p(dat)
     p_fish <- fisher.test(dat, workspace = w_min)$p.value
     tm <- time_pair(dat, w_min)
     row$tree_sec <- tm[["tree"]]
@@ -117,7 +120,7 @@ for (d in drawn) {
     row$rel_diff <- row$abs_diff / p_fish
     row$sweep_sec <- tm[["sweep"]]
     row$ratio_sweep <- row$fisher_sec / row$sweep_sec
-    row$rel_diff_sweep <- abs(net_sweep_cpp(dat)$p.value - p_fish) / p_fish
+    row$rel_diff_sweep <- abs(sweep_p(dat) - p_fish) / p_fish
   }
   rows[[length(rows) + 1L]] <- row
 }

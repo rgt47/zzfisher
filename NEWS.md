@@ -47,10 +47,10 @@
   internal `rx2_net_sweep_log.cpp`.
 * `test_rx2_exact.R` checks two r x 2 kernels against p-values computed
   in integer arithmetic (`tools/make-exact-rx2.py`).
-* New internal kernel `rx2_tree_scan.cpp`: a tree search for r x 2
+* New kernel `rx2_tree_scan.cpp`: a tree search for r x 2
   tables in under 70 code lines. It checks every child against exact bounds
-  and uses no logarithms. It has no limit of 20 rows. No exported
-  function uses it yet.
+  and uses no logarithms. It has no limit of 20 rows.
+  `exact_test(method = 'tree_scan')` runs it.
 * `test_reference_internal.R` checks the internal kernels against
   stored p-values.
 
