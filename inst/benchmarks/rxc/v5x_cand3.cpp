@@ -231,7 +231,7 @@ class BoundNetwork2 {
   }
 
   // Bounds on the future of a state r (ascending) with columns col..
-  // left; see rxc_net_bound.cpp for their derivation.
+  // left; see rxc_net_lazy.cpp for their derivation.
   Future future_bounds(int col, const int* r) {
     Future f;
     int total = 0;

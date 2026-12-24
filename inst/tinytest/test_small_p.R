@@ -115,8 +115,8 @@ rxc_tabs <- list(
 # package that ships these kernels: tree_memo_c routes r x c to the
 # r x c tree kernel and net_sweep_cpp to the r x c sweep.
 rxc_fns <- list(
-  rxc_tree_memo = function(d) tree_memo_c(d),
-  rxc_net_sweep = function(d) net_sweep_cpp(d)
+  rxc_tree_walk = function(d) tree_memo_c(d),
+  rxc_net_exact = function(d) net_sweep_cpp(d)
 )
 for (tn in names(rxc_tabs)) {
   dat <- rxc_tabs[[tn]]
@@ -169,7 +169,7 @@ for (tn in names(rxck_tabs)) {
   ref <- .oracle_rxck_222(a)
   got <- tryCatch(tree_memo_c(a)$p.value, error = function(e) NA_real_)
   expect_true(.rel_ok(got, ref),
-              info = sprintf('rxck_tree_memo on %s: got %.6g, oracle %.6g',
+              info = sprintf('rxck_tree_layers on %s: got %.6g, oracle %.6g',
                              tn, got, ref))
 }
 

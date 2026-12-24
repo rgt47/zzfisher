@@ -1,6 +1,6 @@
-// rxc_net_simple2.cpp
+// rxc_net_graph.cpp
 //
-// Second version of rxc_net_simple.cpp: the same algorithm and the
+// Second version of rxc_net_plain.cpp: the same algorithm and the
 // same five facts (see that file), with three changes that remove
 // repeated work but keep the structure.
 //
@@ -231,8 +231,8 @@ class FisherNetwork {
 
 }  // namespace
 
-// [[Rcpp::export(name = ".rxc_net_simple2_cpp")]]
-double rxc_net_simple2_cpp(IntegerMatrix dat, bool stats = false) {
+// [[Rcpp::export(name = ".rxc_net_graph_cpp")]]
+double rxc_net_graph_cpp(IntegerMatrix dat, bool stats = false) {
   std::vector<int> rows, cols, keep_r, keep_c;
   for (int i = 0; i < dat.nrow(); ++i) {
     int s = 0;

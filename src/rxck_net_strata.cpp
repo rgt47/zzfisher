@@ -1,4 +1,4 @@
-// rxck_net_ci.cpp
+// rxck_net_strata.cpp
 // Exact test of CONDITIONAL INDEPENDENCE in an m x c x k array:
 // rows independent of columns given the layer (the log-linear
 // model [AC][BC]), the stratified Fisher's exact test.
@@ -115,8 +115,8 @@ struct StratumEnum {
 
 }  // anonymous namespace
 
-// [[Rcpp::export(name = ".rxck_net_ci_cpp")]]
-double rxck_net_ci_cpp(IntegerVector dat) {
+// [[Rcpp::export(name = ".rxck_net_strata_cpp")]]
+double rxck_net_strata_cpp(IntegerVector dat) {
   RObject dim_attr = dat.attr("dim");
   if (dim_attr.isNULL())
     Rcpp::stop("dat must be a 3D integer array");

@@ -71,7 +71,16 @@ For r x c and r x c x k input, every dispatcher except
 `net_sweep_cpp()` (which has its own r x c kernel) currently routes
 to the same shared first-generation kernels.
 
-### Exported functions
+### Tests by question
+
+- `exact_test()` -- independence in a two-way table; `method` selects
+  the algorithm
+- `exact_g2_test()` -- the same, with tables ordered by G^2
+- `exact_strata_test()` -- independence within every stratum of a
+  three-way table
+- `exact_interaction_test()` -- no three-way interaction
+
+### Functions by algorithm
 
 **Tree-based** (mode-centric traversal with pruning):
 

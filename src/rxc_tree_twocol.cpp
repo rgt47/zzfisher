@@ -1,7 +1,7 @@
-// rxc_tree_dp.cpp
+// rxc_tree_twocol.cpp
 // Second-generation m x c tree kernel (code label tree-rxc-dp).
 //
-// Same tree, bounds and certificates as rxc_tree_memo.cpp (tree-rxc),
+// Same tree, bounds and certificates as rxc_tree_walk.cpp (tree-rxc),
 // which stays frozen as the routine described in paper 02. Six
 // changes, measured in docs/rxc_tree_improvement_plan_2026-11-22.md:
 //
@@ -598,8 +598,8 @@ void canonical_order(const IntegerMatrix& dat, std::vector<int>& out,
       out[(size_t)i * c + j] = flip ? dat(co[j], ro[i]) : dat(ro[i], co[j]);
 }
 
-// [[Rcpp::export(name = ".rxc_tree_dp_cpp", rng = false)]]
-double rxc_tree_dp_cpp(IntegerMatrix dat_in) {
+// [[Rcpp::export(name = ".rxc_tree_twocol_cpp", rng = false)]]
+double rxc_tree_twocol_cpp(IntegerMatrix dat_in) {
   if (dat_in.nrow() < 2) Rcpp::stop("dat must have at least 2 rows");
   if (dat_in.ncol() < 2) Rcpp::stop("dat must have at least 2 columns");
   // Every margin is at most the total, so int sums are safe once the

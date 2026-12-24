@@ -31,8 +31,8 @@ out <- Sys.getenv('ZZFISHER_BENCH_OUT', file.path(here, 'results'))
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 o2 <- Sys.getenv('ZZFISHER_LIB', .libPaths()[1])
 ns <- asNamespace(loadNamespace('zzfisher', lib.loc = o2))
-v5 <- get('.rxc_net_bound2_cpp', ns)
-lean <- get('.rxc_net_bound_lean_cpp', ns)
+v5 <- get('.rxc_net_tree_cpp', ns)
+lean <- get('.rxc_net_only_cpp', ns)
 tabs <- list(
   trap_5x4 = matrix(c(345, 77, 200, 154,
                       170, 54, 61, 58,

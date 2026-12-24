@@ -1,5 +1,5 @@
-## NetOnly (src/rxc_net_bound_lean.cpp) against NetTree
-## (src/rxc_net_bound2.cpp) and raw FEXACT on the larger tables of
+## net_only (src/rxc_net_only.cpp) against net_tree
+## (src/rxc_net_tree.cpp) and raw FEXACT on the larger tables of
 ## v5x_heavy.R (same seed and specifications), all three timed in one
 ## run. Both kernels are compiled from src/ here with sourceCpp.
 ## (The first run of 2026-12-17 compiled v5x_lean.cpp and
@@ -10,7 +10,7 @@
 ## network sweep kernel where FEXACT fails with an integer overflow.
 ##
 ## Added 2026-12-17 for paper 08, which reports
-## the ratio NetTree / NetOnly on these tables.
+## the ratio net_tree / net_only on these tables.
 ##
 ## usage: [ZZFISHER_LIB=<lib>] Rscript v5x_heavy3.R
 ## Output (folder $ZZFISHER_BENCH_OUT, default results/ here): v5x_heavy3.csv
@@ -19,15 +19,15 @@ here <- dirname(normalizePath(sub('--file=', '',
 out <- Sys.getenv('ZZFISHER_BENCH_OUT', file.path(here, 'results'))
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 o2 <- Sys.getenv('ZZFISHER_LIB', .libPaths()[1])
-sweep <- get('.rxc_net_sweep_cpp',
+sweep <- get('.rxc_net_exact_cpp',
   asNamespace(loadNamespace('zzfisher', lib.loc = o2)))
 Sys.setenv(PKG_CXXFLAGS = '-O2')
 cache <- file.path(tempdir(), 'build')
 src <- file.path(here, '..', '..', '..', 'src')   # package source tree
-Rcpp::sourceCpp(file.path(src, 'rxc_net_bound_lean.cpp'), cacheDir = cache)
-Rcpp::sourceCpp(file.path(src, 'rxc_net_bound2.cpp'), cacheDir = cache)
-netonly <- function(x) .rxc_net_bound_lean_cpp(x)
-nettree <- function(x) .rxc_net_bound2_cpp(x)
+Rcpp::sourceCpp(file.path(src, 'rxc_net_only.cpp'), cacheDir = cache)
+Rcpp::sourceCpp(file.path(src, 'rxc_net_tree.cpp'), cacheDir = cache)
+netonly <- function(x) .rxc_net_only_cpp(x)
+nettree <- function(x) .rxc_net_tree_cpp(x)
 source(file.path(here, 'v5x_tables.R'))
 C_Fexact <- stats:::C_Fexact
 fx <- function(x) {
@@ -83,6 +83,6 @@ res <- do.call(rbind, res)
 write.csv(res, file.path(out, 'v5x_heavy3.csv'), row.names = FALSE)
 print(res, digits = 3, row.names = FALSE)
 h <- res[res$s_nettree >= 0.01, ]
-cat(sprintf('tables with NetTree >= 10 ms: %d; NetOnly / NetTree median %.2f, range %.2f to %.2f\n',
+cat(sprintf('tables with net_tree >= 10 ms: %d; net_only / net_tree median %.2f, range %.2f to %.2f\n',
   nrow(h), median(h$s_netonly / h$s_nettree),
   min(h$s_netonly / h$s_nettree), max(h$s_netonly / h$s_nettree)))

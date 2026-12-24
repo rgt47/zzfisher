@@ -2,7 +2,7 @@
 % Please edit documentation in R/dispatch.R
 \name{net_tree_cpp}
 \alias{net_tree_cpp}
-\title{Network algorithm with two tree steps: NetTree (C++)}
+\title{Network algorithm with two tree steps (C++)}
 \usage{
 net_tree_cpp(dat)
 }

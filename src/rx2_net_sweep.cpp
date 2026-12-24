@@ -117,7 +117,7 @@ void build_extrema(SweepState& s) {
 // 1 + (q - q_rep), with relative error below eps^2 / 2 (5e-25 at
 // the default eps of 1e-12, and still 6e-14 if the caller passes
 // FEXACT's own 3.45e-7 grouping width). This matches the merge
-// arithmetic of the general-c kernel (rxc_net_sweep.cpp). The
+// arithmetic of the general-c kernel (rxc_net_exact.cpp). The
 // sort itself is the sweep's dominant cost (67 percent by stack
 // sampling), but replacing it with a balanced merge of the
 // per-parent sorted runs the expansion naturally produces was

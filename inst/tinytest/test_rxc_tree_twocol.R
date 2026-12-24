@@ -1,18 +1,18 @@
 library(tinytest)
 
-# Tests for the second-generation m x c tree kernel .rxc_tree_dp_cpp
-# (src/rxc_tree_dp.cpp).
+# Tests for the second-generation m x c tree kernel .rxc_tree_twocol_cpp
+# (src/rxc_tree_twocol.cpp).
 #
 #
 # Three references:
 #   - complete enumeration, summed in log space (exact, for small p);
-#   - the frozen first-generation kernel .rxc_tree_memo_cpp, which
+#   - the frozen first-generation kernel .rxc_tree_walk_cpp, which
 #     computes the same sum by the same tree and must agree closely;
 #   - fisher.test, whose FEXACT merges paths within a tolerance, so
 #     it gets a looser bound.
 
-dp <- zzfisher:::.rxc_tree_dp_cpp
-memo <- zzfisher:::.rxc_tree_memo_cpp
+dp <- zzfisher:::.rxc_tree_twocol_cpp
+memo <- zzfisher:::.rxc_tree_walk_cpp
 as_int <- function(x) { storage.mode(x) <- 'integer'; x }
 
 .lse <- function(x) {

@@ -1,9 +1,9 @@
-## What each tree step of NetTree contributes, measured on the final
-## code. nettree_switch.cpp is src/rxc_net_bound2.cpp with two
-## switches (settle, finish); with both on it runs NetTree's code
+## What each tree step of net_tree contributes, measured on the final
+## code. nettree_switch.cpp is src/rxc_net_tree.cpp with two
+## switches (settle, finish); with both on it runs net_tree's code
 ## path. Five builds of one source are timed together: both steps on,
-## settlement off, finish off, both off; plus NetOnly
-## (src/rxc_net_bound_lean.cpp), v5x_cand3.cpp (the pre-review copy
+## settlement off, finish off, both off; plus net_only
+## (src/rxc_net_only.cpp), v5x_cand3.cpp (the pre-review copy
 ## that the first larger-table run timed) and raw FEXACT.
 ##
 ## Tables: paper 06's 200 random tables and the six problems of Mehta
@@ -15,12 +15,12 @@
 ##
 ## Added 2026-12-18 for paper 08. Rerun the same day after the
 ## insertion cap and orientation rule entered src (nettree_switch.cpp
-## ported to match); it now also times NetTree from src itself (src,
-## which must agree with both), version 4 (src/rxc_net_bound.cpp), and
+## ported to match); it now also times net_tree from src itself (src,
+## which must agree with both), version 4 (src/rxc_net_lazy.cpp), and
 ## the 12 wide tables, so that it replaces v5x_time_lean.csv as the
 ## source of the main timing table. flipped marks tables on which the
-## orientation rule builds the states from the longer margin (NetTree
-## only; NetOnly keeps the shorter margin). md5 of the two src files
+## orientation rule builds the states from the longer margin (net_tree
+## only; net_only keeps the shorter margin). md5 of the two src files
 ## are recorded in each row.
 ## usage: Rscript tree_steps_time.R
 ## Output (folder $ZZFISHER_BENCH_OUT, default results/ here): tree_steps_time.csv
@@ -33,20 +33,20 @@ suppressMessages(library(microbenchmark))
 Sys.setenv(PKG_CXXFLAGS = '-O2')
 cache <- file.path(tempdir(), 'build')
 Rcpp::sourceCpp(file.path(here, 'nettree_switch.cpp'), cacheDir = cache)
-Rcpp::sourceCpp(file.path(src, 'rxc_net_bound_lean.cpp'), cacheDir = cache)
+Rcpp::sourceCpp(file.path(src, 'rxc_net_only.cpp'), cacheDir = cache)
 Rcpp::sourceCpp(file.path(here, 'v5x_cand3.cpp'), cacheDir = cache)
 v5src <- local({
   e <- new.env()
-  Rcpp::sourceCpp(file.path(src, 'rxc_net_bound2.cpp'), cacheDir = cache, env = e)
-  e$.rxc_net_bound2_cpp
+  Rcpp::sourceCpp(file.path(src, 'rxc_net_tree.cpp'), cacheDir = cache, env = e)
+  e$.rxc_net_tree_cpp
 })
 v4src <- local({
   e <- new.env()
-  Rcpp::sourceCpp(file.path(src, 'rxc_net_bound.cpp'), cacheDir = cache, env = e)
-  e$.rxc_net_bound_cpp
+  Rcpp::sourceCpp(file.path(src, 'rxc_net_lazy.cpp'), cacheDir = cache, env = e)
+  e$.rxc_net_lazy_cpp
 })
-md5 <- unname(tools::md5sum(file.path(src, c('rxc_net_bound2.cpp',
-  'rxc_net_bound_lean.cpp'))))
+md5 <- unname(tools::md5sum(file.path(src, c('rxc_net_tree.cpp',
+  'rxc_net_only.cpp'))))
 source(file.path(here, 'v5x_tables.R'))
 C_Fexact <- stats:::C_Fexact
 fx <- function(x, ws) .Call(C_Fexact, x, c(-1, 100, 0), ws, 30L)
@@ -59,13 +59,13 @@ k_both <- function(x) nettree_switch(x, TRUE, TRUE)
 k_nosettle <- function(x) nettree_switch(x, FALSE, TRUE)
 k_nofinish <- function(x) nettree_switch(x, TRUE, FALSE)
 k_none <- function(x) nettree_switch(x, FALSE, FALSE)
-k_lean <- function(x) .rxc_net_bound_lean_cpp(x)
+k_lean <- function(x) .rxc_net_only_cpp(x)
 k_cand3 <- function(x) v5x_cand3(x)
 k_src <- function(x) v5src(x)
 k_v4 <- function(x) v4src(x)
 kern <- c('both', 'nosettle', 'nofinish', 'none', 'lean', 'cand3', 'src',
   'v4')
-## Same rule as margins() in src/rxc_net_bound2.cpp.
+## Same rule as margins() in src/rxc_net_tree.cpp.
 flips <- function(x) {
   r <- rowSums(x)[rowSums(x) > 0]; cc <- colSums(x)[colSums(x) > 0]
   lo <- if (length(r) <= length(cc)) cc else r
@@ -153,7 +153,7 @@ cat(sprintf('src / both: median %.3f [%.2f, %.2f]\n', median(res$src / res$both)
   min(res$src / res$both), max(res$src / res$both)))
 for (s in unique(res$set)) {
   d <- res[res$set == s, ]
-  cat(sprintf('%-9s n=%3d  settle off %.2f  finish off %.2f  both off %.2f  NetOnly/both off %.2f\n',
+  cat(sprintf('%-9s n=%3d  settle off %.2f  finish off %.2f  both off %.2f  net_only/both off %.2f\n',
     s, nrow(d), median(d$nosettle / d$both), median(d$nofinish / d$both),
     median(d$none / d$both), median(d$lean / d$none)))
 }

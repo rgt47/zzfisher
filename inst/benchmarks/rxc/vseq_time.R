@@ -1,7 +1,7 @@
 ## The sequence of network versions timed together: versions 1 to 4
-## (.rxc_net_simple_cpp, .rxc_net_simple2_cpp, .rxc_net_fast_cpp,
-## .rxc_net_bound_cpp), the lean network-only kernel, version 5
-## (.rxc_net_bound2_cpp) and raw FEXACT (smallest workspace that
+## (.rxc_net_plain_cpp, .rxc_net_graph_cpp, .rxc_net_keys_cpp,
+## .rxc_net_lazy_cpp), the lean network-only kernel, version 5
+## (.rxc_net_tree_cpp) and raw FEXACT (smallest workspace that
 ## succeeds, from 2e5), from an optimized install of the package.
 ## For each table: one untimed solve of each routine, checked against
 ## FEXACT; then all routines that took under 1 s in that solve are
@@ -23,12 +23,12 @@ dir.create(out, recursive = TRUE, showWarnings = FALSE)
 o2 <- Sys.getenv('ZZFISHER_LIB', .libPaths()[1])
 suppressMessages(library(microbenchmark))
 ns <- asNamespace(loadNamespace('zzfisher', lib.loc = o2))
-k_v1 <- get('.rxc_net_simple_cpp', ns)
-k_v2 <- get('.rxc_net_simple2_cpp', ns)
-k_v3 <- get('.rxc_net_fast_cpp', ns)
-k_v4 <- get('.rxc_net_bound_cpp', ns)
-k_lean <- get('.rxc_net_bound_lean_cpp', ns)
-k_v5 <- get('.rxc_net_bound2_cpp', ns)
+k_v1 <- get('.rxc_net_plain_cpp', ns)
+k_v2 <- get('.rxc_net_graph_cpp', ns)
+k_v3 <- get('.rxc_net_keys_cpp', ns)
+k_v4 <- get('.rxc_net_lazy_cpp', ns)
+k_lean <- get('.rxc_net_only_cpp', ns)
+k_v5 <- get('.rxc_net_tree_cpp', ns)
 kern <- c('v1', 'v2', 'v3', 'v4', 'lean', 'v5')
 source(file.path(here, 'v5x_tables.R'))
 cls <- prof[grepl('^mp_', names(prof))]

@@ -1,6 +1,6 @@
-// rxc_net_fast.cpp
+// rxc_net_keys.cpp
 //
-// Third version of the readable network kernel (rxc_net_simple.cpp,
+// Third version of the readable network kernel (rxc_net_plain.cpp,
 // whose header explains the algorithm). Same five facts, tuned for
 // speed with four changes:
 //
@@ -338,8 +338,8 @@ class FastNetwork {
 // orientation with a budget of half as many transitions, and keeps
 // it only if it fits. Measured, the trial build costs more than it
 // saves, so it is not the default. stats prints the graph size.
-// [[Rcpp::export(name = ".rxc_net_fast_cpp")]]
-double rxc_net_fast_cpp(IntegerMatrix dat, int orient = 0,
+// [[Rcpp::export(name = ".rxc_net_keys_cpp")]]
+double rxc_net_keys_cpp(IntegerMatrix dat, int orient = 0,
                         bool stats = false) {
   std::vector<int> rows, cols, keep_r, keep_c;
   for (int i = 0; i < dat.nrow(); ++i) {

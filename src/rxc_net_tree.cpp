@@ -1,7 +1,7 @@
-// rxc_net_bound2.cpp
+// rxc_net_tree.cpp
 //
 // Fifth version of the readable network kernel: version 4
-// (rxc_net_bound.cpp) with the same states, bounds and
+// (rxc_net_lazy.cpp) with the same states, bounds and
 // classification, changed only where a profile
 // (docs/rxc_net_bound_profile_2026-11-23.md) found the time:
 //
@@ -20,7 +20,7 @@
 //   5. State keys are found in a flat open-addressing table instead
 //      of std::unordered_map.
 //   6. The last two columns are finished as in the last-column solver
-//      of the tree routine (rxc_tree_dp.cpp): a backward pass over
+//      of the tree routine (rxc_tree_twocol.cpp): a backward pass over
 //      the residual rows gives the exact largest and smallest
 //      completion for every (row, budget), and a depth-first search
 //      over the second-to-last column stops where no class of the
@@ -291,7 +291,7 @@ class BoundNetwork2 {
   }
 
   // Bounds on the future of a state r (ascending) with columns col..
-  // left; see rxc_net_bound.cpp for their derivation.
+  // left; see rxc_net_lazy.cpp for their derivation.
   Future future_bounds(int col, const int* r) const {
     Future f;
     int total = 0;
@@ -648,8 +648,8 @@ bool margins(const IntegerMatrix& dat, std::vector<int>& rows,
 // With stats = TRUE, returns a list: the p-value and, per layer, the
 // states built and reached, classes after merging and classes
 // carried in (the last layer stores no states, so its counts are 0).
-// [[Rcpp::export(name = ".rxc_net_bound2_cpp", rng = false)]]
-SEXP rxc_net_bound2_cpp(IntegerMatrix dat, bool stats = false) {
+// [[Rcpp::export(name = ".rxc_net_tree_cpp", rng = false)]]
+SEXP rxc_net_tree_cpp(IntegerMatrix dat, bool stats = false) {
   std::vector<int> rows, cols;
   if (!margins(dat, rows, cols))
     return stats ? (SEXP)List::create(_["p"] = 1.0) : wrap(1.0);

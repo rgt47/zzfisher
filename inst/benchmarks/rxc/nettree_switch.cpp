@@ -1,21 +1,21 @@
-// nettree_switch.cpp: src/rxc_net_bound2.cpp (NetTree) with switches,
+// nettree_switch.cpp: src/rxc_net_tree.cpp (net_tree) with switches,
 // for timing parts of it alone. settle = false skips the group
 // settlement of column fills (both tests in fill()); finish = false
 // fills the second-to-last column as the network does and decides
 // every class on arrival at the forced last column, storing no state
-// there (as rxc_net_bound_lean.cpp does). insert = false (added
+// there (as rxc_net_only.cpp does). insert = false (added
 // 2026-12-18) always merges carried runs instead of inserting short
 // runs class by class. With all three true the code path is
-// NetTree's. Everything else is unchanged.
+// net_tree's. Everything else is unchanged.
 //
 // 2026-12-18: brought up to date with src (insertion cap INSERT_MAX
 // and the orientation rule in margins()); the copy before that is
 // nettree_switch_v1.cpp, used by tree_steps_2x18.R.
 //
-// rxc_net_bound2.cpp
+// rxc_net_tree.cpp
 //
 // Fifth version of the readable network kernel: version 4
-// (rxc_net_bound.cpp) with the same states, bounds and
+// (rxc_net_lazy.cpp) with the same states, bounds and
 // classification, changed only where a profile
 // (docs/rxc_net_bound_profile_2026-11-23.md) found the time:
 //
@@ -34,7 +34,7 @@
 //   5. State keys are found in a flat open-addressing table instead
 //      of std::unordered_map.
 //   6. The last two columns are finished as in the last-column solver
-//      of the tree routine (rxc_tree_dp.cpp): a backward pass over
+//      of the tree routine (rxc_tree_twocol.cpp): a backward pass over
 //      the residual rows gives the exact largest and smallest
 //      completion for every (row, budget), and a depth-first search
 //      over the second-to-last column stops where no class of the
@@ -232,7 +232,7 @@ class BoundNetwork2 {
           for (int r = 0; r < m_; ++r) child_[r] = state[r] - y_[r];
           // Finish off: the last column is forced, so its future is
           // exact and every class is added or dropped on arrival, with
-          // no state stored (as in rxc_net_bound_lean.cpp).
+          // no state stored (as in rxc_net_only.cpp).
           if (col + 1 == last) {
             double v = 0.0;
             for (int r = 0; r < m_; ++r) v -= lf_[child_[r]];
@@ -316,7 +316,7 @@ class BoundNetwork2 {
   }
 
   // Bounds on the future of a state r (ascending) with columns col..
-  // left; see rxc_net_bound.cpp for their derivation.
+  // left; see rxc_net_lazy.cpp for their derivation.
   Future future_bounds(int col, const int* r) const {
     Future f;
     int total = 0;

@@ -1,6 +1,6 @@
-# rxc_tree_dp.R
+# rxc_tree_twocol.R
 #
-# Pure R version of src/rxc_tree_dp.cpp, the second-generation tree
+# Pure R version of src/rxc_tree_twocol.cpp, the second-generation tree
 # kernel for Fisher's exact test in m x c tables (code label
 # tree-rxc-dp). It follows the C++ file function for function, so
 # that the algorithm can be read and run without a compiler. It is a
@@ -68,7 +68,7 @@
 #     entry i is the sum over positions i and later, and the last
 #     entry is the empty sum, 0.
 #   * The working state (residual totals, the p-value, the current
-#     last-column problem) lives in the body of .rxc_tree_dp(); the
+#     last-column problem) lives in the body of .rxc_tree_twocol(); the
 #     helper functions are closures that update it with `<<-`.
 #
 # ---- Differences from the C++ file -------------------------------------
@@ -89,7 +89,7 @@
 #'
 #' Computes the p-value of Fisher's exact test of independence in an
 #' m x c contingency table by a depth-first search over the free
-#' cells with bounds, as implemented in `src/rxc_tree_dp.cpp`. The
+#' cells with bounds, as implemented in `src/rxc_tree_twocol.cpp`. The
 #' result matches `stats::fisher.test()` to about 1e-13. The routine
 #' is intended for small tables (up to about 4 x 4); its work grows
 #' quickly beyond that.
@@ -106,12 +106,12 @@
 #'
 #' @examples
 #' x <- matrix(c(2, 0, 1, 1, 3, 1, 1, 0, 3), nrow = 3)
-#' .rxc_tree_dp(x)
+#' .rxc_tree_twocol(x)
 #' stats::fisher.test(x)$p.value
 #'
 #' @keywords internal
 #' @noRd
-.rxc_tree_dp <- function(dat, stats = FALSE) {
+.rxc_tree_twocol <- function(dat, stats = FALSE) {
   # Relative tolerance within which a table counts as equally
   # probable as the observed one; the value used by fisher.test().
   tie_tol <- 3.45254e-7

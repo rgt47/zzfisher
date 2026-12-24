@@ -1,4 +1,4 @@
-// rxc_net_simple.cpp
+// rxc_net_plain.cpp
 //
 // Fisher's exact test for an m x c table: a short, readable network
 // algorithm. It is meant as a reference implementation, written to
@@ -237,8 +237,8 @@ class FisherNetwork {
 
 }  // namespace
 
-// [[Rcpp::export(name = ".rxc_net_simple_cpp")]]
-double rxc_net_simple_cpp(IntegerMatrix dat) {
+// [[Rcpp::export(name = ".rxc_net_plain_cpp")]]
+double rxc_net_plain_cpp(IntegerMatrix dat) {
   // Drop empty rows and columns; they do not change the p-value.
   std::vector<int> rows, cols;
   std::vector<int> keep_r, keep_c;

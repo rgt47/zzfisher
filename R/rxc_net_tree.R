@@ -1,6 +1,6 @@
-# rxc_net_bound2.R
+# rxc_net_tree.R
 #
-# Pure R version of src/rxc_net_bound2.cpp, version 5 of the readable
+# Pure R version of src/rxc_net_tree.cpp, version 5 of the readable
 # network kernel for Fisher's exact test in m x c tables. It follows
 # the C++ file function for function, so that the algorithm can be
 # read and run without a compiler. It is a reference implementation,
@@ -87,7 +87,7 @@
 #'
 #' Computes the p-value of Fisher's exact test of independence in an
 #' m x c contingency table by the network algorithm of Mehta and Patel
-#' (1983), as implemented in `src/rxc_net_bound2.cpp`. The result
+#' (1983), as implemented in `src/rxc_net_tree.cpp`. The result
 #' matches `stats::fisher.test()` to about 1e-13.
 #'
 #' @param dat A numeric matrix of non-negative whole numbers, without
@@ -101,12 +101,12 @@
 #'
 #' @examples
 #' x <- matrix(c(2, 0, 1, 1, 3, 1, 1, 0, 3), nrow = 3)
-#' .rxc_net_bound2(x)
+#' .rxc_net_tree(x)
 #' stats::fisher.test(x)$p.value
 #'
 #' @keywords internal
 #' @noRd
-.rxc_net_bound2 <- function(dat, stats = FALSE) {
+.rxc_net_tree <- function(dat, stats = FALSE) {
   # Relative tolerance within which a table counts as equally
   # probable as the observed one; the value used by fisher.test().
   tie_tol <- 3.45254e-7

@@ -1,15 +1,16 @@
 # dispatch.R
-# User-facing entry points. Each function captures the data name for
+# Entry points named after algorithms; exact_test() and the other
+# functions of R/exact_test.R are named after the question. Each function captures the data name for
 # the htest object, inspects dim(dat) to route to the rx2, rxc, or
 # rxck kernel, and wraps the returned p-value in an htest S3 object.
 #
 # Internal kernels live in:
 #   R/rx2_*.R          pure-R r x 2 implementations (one per algorithm)
 #   src/rx2_*.{c,cpp}  compiled r x 2 implementations (one per algorithm)
-#   src/rxc_tree_memo.cpp   first-gen r x c kernel (tree entry points)
-#   src/rxc_net_bound2.cpp  NetTree, the r x c kernel of net_tree_cpp,
+#   src/rxc_tree_walk.cpp    first-gen r x c kernel (tree entry points)
+#   src/rxc_net_tree.cpp    r x c kernel of net_tree_cpp,
 #                           net_vander_cpp and net_dp_cpp
-#   src/rxck_tree_memo.cpp  first-gen r x c x k kernel (shared by all)
+#   src/rxck_tree_layers.cpp first-gen r x c x k kernel (shared by all)
 #
 # First-generation policy: every user-facing dispatcher (tree_memo,
 # tree_dp, net_*, etc.) routes rxc and rxck shapes to the same pair
@@ -61,21 +62,21 @@
   if (d[2L] == 2L) 'rx2' else 'rxc'
 }
 
-# NetTree (src/rxc_net_bound2.cpp), the r x c kernel of the network
+# net_tree (src/rxc_net_tree.cpp), the r x c kernel of the network
 # entry points since 2026-12-18; it takes an integer matrix.
 #
-# NetTree packs each state into a 64-bit key and refuses tables whose
+# net_tree packs each state into a 64-bit key and refuses tables whose
 # state would not fit (many rows with large totals). The first-
 # generation tree kernel has no such limit, and these entry points
-# answered such tables before NetTree replaced it, so they fall back
+# answered such tables before net_tree replaced it, so they fall back
 # to it for that case only.
-.nettree <- function(dat) {
+.net_tree <- function(dat) {
   x <- as.matrix(dat)
   storage.mode(x) <- 'integer'
-  tryCatch(.rxc_net_bound2_cpp(x), error = function(e) {
+  tryCatch(.rxc_net_tree_cpp(x), error = function(e) {
     if (!grepl('64-bit state keys', conditionMessage(e), fixed = TRUE))
       stop(e)
-    .rxc_tree_memo_cpp(x)
+    .rxc_tree_walk_cpp(x)
   })
 }
 
@@ -97,8 +98,8 @@ tree_memo <- function(dat) {
   dname <- deparse(substitute(dat))
   pval <- switch(.infer_shape(dat),
     rx2  = .rx2_tree_memo(dat),
-    rxc  = .rxc_tree_memo_cpp(dat),
-    rxck = .rxck_tree_memo_cpp(dat)
+    rxc  = .rxc_tree_walk_cpp(dat),
+    rxck = .rxck_tree_layers_cpp(dat)
   )
   make_htest(pval, dname, '[tree_memo]')
 }
@@ -114,8 +115,8 @@ tree_dp <- function(dat) {
   dname <- deparse(substitute(dat))
   pval <- switch(.infer_shape(dat),
     rx2  = .rx2_tree_dp(dat),
-    rxc  = .rxc_tree_memo_cpp(dat),
-    rxck = .rxck_tree_memo_cpp(dat)
+    rxc  = .rxc_tree_walk_cpp(dat),
+    rxck = .rxck_tree_layers_cpp(dat)
   )
   make_htest(pval, dname, '[tree_dp]')
 }
@@ -131,9 +132,9 @@ tree_dp <- function(dat) {
 tree_memo_c <- function(dat) {
   dname <- deparse(substitute(dat))
   pval <- switch(.infer_shape(dat),
-    rx2  = .rx2_tree_memo_c(dat),
-    rxc  = .rxc_tree_memo_cpp(dat),
-    rxck = .rxck_tree_memo_cpp(dat)
+    rx2  = .rx2_tree_peak_c(dat),
+    rxc  = .rxc_tree_walk_cpp(dat),
+    rxck = .rxck_tree_layers_cpp(dat)
   )
   make_htest(pval, dname, '[tree_memo_c]')
 }
@@ -148,8 +149,8 @@ tree_s4_c <- function(dat) {
   dname <- deparse(substitute(dat))
   pval <- switch(.infer_shape(dat),
     rx2  = .rx2_tree_s4_c(dat),
-    rxc  = .rxc_tree_memo_cpp(dat),
-    rxck = .rxck_tree_memo_cpp(dat)
+    rxc  = .rxc_tree_walk_cpp(dat),
+    rxck = .rxck_tree_layers_cpp(dat)
   )
   make_htest(pval, dname, '[tree_s4_c]')
 }
@@ -166,8 +167,8 @@ tree_memo_cpp <- function(dat) {
   dname <- deparse(substitute(dat))
   pval <- switch(.infer_shape(dat),
     rx2  = .rx2_tree_memo_cpp(dat),
-    rxc  = .rxc_tree_memo_cpp(dat),
-    rxck = .rxck_tree_memo_cpp(dat)
+    rxc  = .rxc_tree_walk_cpp(dat),
+    rxck = .rxck_tree_layers_cpp(dat)
   )
   make_htest(pval, dname, '[tree_memo_cpp]')
 }
@@ -182,8 +183,8 @@ tree_dp_cpp <- function(dat) {
   dname <- deparse(substitute(dat))
   pval <- switch(.infer_shape(dat),
     rx2  = .rx2_tree_dp_cpp(dat),
-    rxc  = .rxc_tree_memo_cpp(dat),
-    rxck = .rxck_tree_memo_cpp(dat)
+    rxc  = .rxc_tree_walk_cpp(dat),
+    rxck = .rxck_tree_layers_cpp(dat)
   )
   make_htest(pval, dname, '[tree_dp_cpp]')
 }
@@ -198,8 +199,8 @@ net_vander_cpp <- function(dat) {
   dname <- deparse(substitute(dat))
   pval <- switch(.infer_shape(dat),
     rx2  = .rx2_net_vander_cpp(dat),
-    rxc  = .nettree(dat),
-    rxck = .rxck_tree_memo_cpp(dat)
+    rxc  = .net_tree(dat),
+    rxck = .rxck_tree_layers_cpp(dat)
   )
   make_htest(pval, dname, '[net_vander_cpp]')
 }
@@ -214,13 +215,13 @@ net_dp_cpp <- function(dat) {
   dname <- deparse(substitute(dat))
   pval <- switch(.infer_shape(dat),
     rx2  = .rx2_net_dp_cpp(dat),
-    rxc  = .nettree(dat),
-    rxck = .rxck_tree_memo_cpp(dat)
+    rxc  = .net_tree(dat),
+    rxck = .rxck_tree_layers_cpp(dat)
   )
   make_htest(pval, dname, '[net_dp_cpp]')
 }
 
-#' Network algorithm with two tree steps: NetTree (C++)
+#' Network algorithm with two tree steps (C++)
 #'
 #' Fisher's exact test for an r x c table by the network algorithm of
 #' Mehta and Patel, combined with two steps from the tree algorithms:
@@ -242,7 +243,7 @@ net_dp_cpp <- function(dat) {
 net_tree_cpp <- function(dat) {
   dname <- deparse(substitute(dat))
   shape <- .infer_shape(dat)
-  pval <- if (shape == 'rxck') .rxck_tree_memo_cpp(dat) else .nettree(dat)
+  pval <- if (shape == 'rxck') .rxck_tree_layers_cpp(dat) else .net_tree(dat)
   make_htest(pval, dname, '[net_tree_cpp]')
 }
 
@@ -264,8 +265,8 @@ net_sweep_cpp <- function(dat) {
   dname <- deparse(substitute(dat))
   pval <- switch(.infer_shape(dat),
     rx2  = .rx2_net_sweep_cpp(dat),
-    rxc  = .rxc_net_sweep_cpp(dat),
-    rxck = .rxck_tree_memo_cpp(dat)
+    rxc  = .rxc_net_exact_cpp(dat),
+    rxck = .rxck_tree_layers_cpp(dat)
   )
   make_htest(pval, dname, '[net_sweep_cpp]')
 }
@@ -294,7 +295,7 @@ net_ci_cpp <- function(dat) {
   # This entry point routes past .infer_shape(), so it validates the
   # counts itself.
   .check_counts(dat)
-  pval <- .rxck_net_ci_cpp(dat)
+  pval <- .rxck_net_strata_cpp(dat)
   make_htest(pval, dname, '[net_ci_cpp]')
 }
 
@@ -321,13 +322,18 @@ net_g2_cpp <- function(dat) {
   if (.infer_shape(dat) == 'rxck') {
     stop('net_g2_cpp requires a 2-dimensional table', call. = FALSE)
   }
+  .g2_htest(dat, dname, '[net_g2_cpp]')
+}
+
+# Shared by net_g2_cpp() and exact_g2_test().
+.g2_htest <- function(dat, dname, label) {
   x <- as.matrix(dat)
   storage.mode(x) <- 'integer'
   pval <- .rxc_net_g2_cpp(x)
   e <- outer(rowSums(x), colSums(x)) / sum(x)
   pos <- x > 0
   g2 <- 2 * sum(x[pos] * log(x[pos] / e[pos]))
-  result <- make_htest(pval, dname, '[net_g2_cpp]',
+  result <- make_htest(pval, dname, label,
     test_name = 'Exact Conditional Likelihood Ratio Test')
   result$statistic <- c(G2 = g2)
   result

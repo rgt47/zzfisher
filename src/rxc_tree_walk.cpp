@@ -1,4 +1,4 @@
-// rxc_tree_memo.cpp
+// rxc_tree_walk.cpp
 // First-generation m x c Fisher's exact test kernel.
 //
 // Notation follows the Concrete Mathematics convention of the
@@ -347,8 +347,8 @@ void traverse(int t, int tmax, RxcState& s, double placed_lp,
 
 }  // anonymous namespace
 
-// [[Rcpp::export(name = ".rxc_tree_memo_cpp")]]
-double rxc_tree_memo_cpp(IntegerMatrix dat) {
+// [[Rcpp::export(name = ".rxc_tree_walk_cpp")]]
+double rxc_tree_walk_cpp(IntegerMatrix dat) {
   RxcState s;
   s.m = dat.nrow();
   s.c = dat.ncol();

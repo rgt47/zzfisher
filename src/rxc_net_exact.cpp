@@ -1,4 +1,4 @@
-// rxc_net_sweep.cpp
+// rxc_net_exact.cpp
 // Fused state-aggregation kernel for Fisher's exact test on
 // m x c tables: the Mehta-Patel network with exact backward
 // extrema, the class-merge device executed by sorting, and
@@ -55,7 +55,7 @@
 //   state = residual column margins    mixed-radix key sk; the
 //     ("Representation")               decoded vector is vbuf
 //   transposition, row ordering,       setup block of
-//     permutation collapsing           rxc_net_sweep_cpp();
+//     permutation collapsing           rxc_net_exact_cpp();
 //     ("Representation")               canon(), is_canon()
 //   transitions (one row placement)    compositions() /
 //     ("Representation")               comps_rec()
@@ -272,8 +272,8 @@ struct FlatCls {
 // convention tau = 3.45254e-7 (paper: "The Path Representation",
 // and docs/tolerance_analysis_whitepaper.tex). Computed as
 // 1 - mass(U) per the complement-region ledger.
-// [[Rcpp::export(name = ".rxc_net_sweep_cpp")]]
-double rxc_net_sweep_cpp(IntegerMatrix dat_in) {
+// [[Rcpp::export(name = ".rxc_net_exact_cpp")]]
+double rxc_net_exact_cpp(IntegerMatrix dat_in) {
   // Transpose so the state dimension (columns) is the smaller side.
   IntegerMatrix dat = dat_in;
   if (dat.ncol() > dat.nrow()) {

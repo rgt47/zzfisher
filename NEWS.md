@@ -2,17 +2,45 @@
 
 ## New
 
-* `net_tree_cpp()`: Fisher's exact test for r x c tables by NetTree,
+* `net_tree_cpp()`: Fisher's exact test for r x c tables by
   the network algorithm combined with two tree steps (group settlement
   of column fills and an exact finish of the last two columns). It is
   now also the r x c kernel of `net_vander_cpp()` and `net_dp_cpp()`,
-  which before used the first-generation tree kernel. NetTree packs
+  which before used the first-generation tree kernel. It packs
   each network state into a 64-bit key; for a table whose state does
   not fit, these entry points fall back to the tree kernel.
-* NetTree caps the insertion of short runs of carried classes, which
+* `net_tree` caps the insertion of short runs of carried classes, which
   removed a sevenfold slowdown on a wide 2 x 18 table, and builds its
   states from the longer margin when that margin is longer by one to
   three totals and at least three of its totals repeat.
+* `exact_test()`, `exact_g2_test()`, `exact_strata_test()` and
+  `exact_interaction_test()` are named after the question they answer.
+  `exact_test()` takes the algorithm as `method` and accepts a table
+  in either orientation. The older functions, named after algorithms,
+  are unchanged and remain available.
+
+## Internal names
+
+* Kernels are now named by table shape, method and distinguishing
+  trait. No algorithm changed.
+
+  | Old | New |
+  |---|---|
+  | `rx2_tree_memo.c` | `rx2_tree_peak.c` |
+  | `rxc_net_bound2` | `rxc_net_tree` |
+  | `rxc_net_bound_lean` | `rxc_net_only` |
+  | `rxc_tree_memo` | `rxc_tree_walk` |
+  | `rxc_tree_dp` | `rxc_tree_twocol` |
+  | `rxck_tree_memo` | `rxck_tree_layers` |
+  | `rxck_net_ci` | `rxck_net_strata` |
+  | `rxc_net_simple` | `rxc_net_plain` |
+  | `rxc_net_simple2` | `rxc_net_graph` |
+  | `rxc_net_fast` | `rxc_net_keys` |
+  | `rxc_net_bound` | `rxc_net_lazy` |
+  | `rxc_net_sweep` | `rxc_net_exact` |
+
+* `test_reference_internal.R` checks the internal kernels against
+  stored p-values.
 
 ## Repository
 

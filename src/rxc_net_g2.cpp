@@ -1,7 +1,7 @@
 // rxc_net_g2.cpp
 //
 // Exact conditional likelihood ratio (G^2) test for r x c tables: the
-// version 5 network (src/rxc_net_bound2.cpp) for exact tests ordered
+// version 5 network (src/rxc_net_tree.cpp) for exact tests ordered
 // by a statistic that is a sum of one convex function over the cells,
 // T(Y) = sum f(y_ij), with the tail T >= T_obs. Design and checks:
 // docs/g2_network_design_2026-11-27.md (paper G). Taken from the

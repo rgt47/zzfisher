@@ -1,4 +1,4 @@
-// rxck_tree_memo.cpp
+// rxck_tree_layers.cpp
 // First-generation m x c x k Fisher's exact test kernel implementing
 // the no-three-way-interaction model (Bartlett, [AB][AC][BC]).
 //
@@ -276,8 +276,8 @@ void traverse_cell(int t, int tmax, State& s, double t_pref,
 
 } // namespace rxck
 
-// [[Rcpp::export(name = ".rxck_tree_memo_cpp")]]
-double rxck_tree_memo_cpp(IntegerVector dat) {
+// [[Rcpp::export(name = ".rxck_tree_layers_cpp")]]
+double rxck_tree_layers_cpp(IntegerVector dat) {
   RObject dim_attr = dat.attr("dim");
   if (dim_attr.isNULL())
     Rcpp::stop("dat must be a 3D integer array (no dim attribute)");

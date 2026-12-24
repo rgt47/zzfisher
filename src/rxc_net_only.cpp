@@ -1,11 +1,11 @@
-// rxc_net_bound_lean.cpp
+// rxc_net_only.cpp
 //
-// The readable network kernel of rxc_net_bound.cpp (version 4) with
+// The readable network kernel of rxc_net_lazy.cpp (version 4) with
 // the same states, bounds and classification, and only the
 // bookkeeping changes that a profile showed to matter and that keep
 // the code short (docs/rxc_net_bound_profile_2026-11-23.md,
 // docs/rxc_net_bound_speedup_study_2026-11-24.md). It has none of the
-// tree-style parts of rxc_net_bound2.cpp (version 5): no exact search
+// tree-style parts of rxc_net_tree.cpp (version 5): no exact search
 // of the last two columns and no settling of column fills in groups.
 //
 //   1. Class counts are kept on a linear scale, so merging classes
@@ -206,7 +206,7 @@ class LeanNetwork {
   }
 
   // Bounds on the future of a state r (ascending) with columns col..
-  // left; see rxc_net_bound.cpp for their derivation.
+  // left; see rxc_net_lazy.cpp for their derivation.
   Future future_bounds(int col, const int* r) {
     Future f;
     int total = 0;
@@ -400,8 +400,8 @@ bool margins(const IntegerMatrix& dat, std::vector<int>& rows,
 // With stats = TRUE, returns a list: the p-value and, per layer, the
 // states built and reached, classes after merging and classes
 // carried in (the last layer stores no states, so its counts are 0).
-// [[Rcpp::export(name = ".rxc_net_bound_lean_cpp", rng = false)]]
-SEXP rxc_net_bound_lean_cpp(IntegerMatrix dat, bool stats = false) {
+// [[Rcpp::export(name = ".rxc_net_only_cpp", rng = false)]]
+SEXP rxc_net_only_cpp(IntegerMatrix dat, bool stats = false) {
   std::vector<int> rows, cols;
   if (!margins(dat, rows, cols))
     return stats ? (SEXP)List::create(_["p"] = 1.0) : wrap(1.0);

@@ -1,9 +1,9 @@
 library(tinytest)
 
 # Tests for the m x c network kernels: version 5
-# (.rxc_net_bound2_cpp, src/rxc_net_bound2.cpp) and the lean
-# network-only kernel (.rxc_net_bound_lean_cpp,
-# src/rxc_net_bound_lean.cpp). Both compute Fisher's exact test for
+# (.rxc_net_tree_cpp, src/rxc_net_tree.cpp) and the lean
+# network-only kernel (.rxc_net_only_cpp,
+# src/rxc_net_only.cpp). Both compute Fisher's exact test for
 # an m x c table.
 #
 # References:
@@ -18,8 +18,8 @@ library(tinytest)
 # function, so this file does not name the package.
 
 ns <- environment(net_g2_cpp)
-v5 <- get('.rxc_net_bound2_cpp', envir = ns)
-lean <- get('.rxc_net_bound_lean_cpp', envir = ns)
+v5 <- get('.rxc_net_tree_cpp', envir = ns)
+lean <- get('.rxc_net_only_cpp', envir = ns)
 kernels <- list(v5 = v5, lean = lean)
 as_int <- function(x) { storage.mode(x) <- 'integer'; x }
 rel <- function(a, b) abs(a - b) / max(b, 1e-300)
@@ -219,7 +219,7 @@ expect_true(pb > 0.99,
   info = 'v5: near-independent large table gives p near 1')
 
 # 11. The user-facing entry point. net_tree_cpp, and the r x c arms of
-# net_vander_cpp and net_dp_cpp, run NetTree; they must agree with
+# net_vander_cpp and net_dp_cpp, run net_tree; they must agree with
 # fisher.test on r x c tables, including one the orientation rule
 # flips and one given as a double matrix.
 rxc_tabs <- list(pub$mp2$x, orient[[1]], t(orient[[1]]),
@@ -236,7 +236,7 @@ expect_inherits(net_tree_cpp(pub$mp2$x), "htest",
   info = "net_tree_cpp returns an htest object")
 # A table whose network state needs more than 64 bits: the kernel
 # refuses it, and the entry points fall back to the tree kernel, as
-# they answered such tables before NetTree became their kernel.
+# they answered such tables before net_tree became their kernel.
 wide_state <- diag(300, 9)
 for (fn in c("net_tree_cpp", "net_vander_cpp", "net_dp_cpp")) {
   expect_silent(pv <- get(fn)(wide_state)$p.value,

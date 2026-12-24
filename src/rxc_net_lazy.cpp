@@ -1,7 +1,7 @@
-// rxc_net_bound.cpp
+// rxc_net_lazy.cpp
 //
 // Fourth version of the readable network kernel (see
-// rxc_net_simple.cpp for the algorithm, rxc_net_fast.cpp for the
+// rxc_net_plain.cpp for the algorithm, rxc_net_keys.cpp for the
 // third version). Version 3 builds the whole state graph first, to
 // get exact extremes for every state, although the forward pass
 // reaches only some of them. This version builds a state only when
@@ -368,8 +368,8 @@ class BoundNetwork {
 
 }  // namespace
 
-// [[Rcpp::export(name = ".rxc_net_bound_cpp")]]
-double rxc_net_bound_cpp(IntegerMatrix dat, bool exact_fallback = false,
+// [[Rcpp::export(name = ".rxc_net_lazy_cpp")]]
+double rxc_net_lazy_cpp(IntegerMatrix dat, bool exact_fallback = false,
                          bool stats = false) {
   std::vector<int> rows, cols, keep_r, keep_c;
   for (int i = 0; i < dat.nrow(); ++i) {

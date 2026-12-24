@@ -33,10 +33,6 @@
     .Call(`_zzfisher_rx2_tree_dp_cpp`, dat)
 }
 
-.rx2_tree_memo_c <- function(dat) {
-    .Call(`_zzfisher_rx2_tree_memo_c`, dat)
-}
-
 .rx2_tree_memo_cpp <- function(dat) {
     .Call(`_zzfisher_rx2_tree_memo_cpp`, dat)
 }
@@ -45,55 +41,59 @@
     .Call(`_zzfisher_rx2_tree_memo_profile`, dat)
 }
 
+.rx2_tree_peak_c <- function(dat) {
+    .Call(`_zzfisher_rx2_tree_peak_c`, dat)
+}
+
 .rx2_tree_s4_c <- function(dat) {
     .Call(`_zzfisher_rx2_tree_s4_c`, dat)
 }
 
-.rxc_net_bound_cpp <- function(dat, exact_fallback = FALSE, stats = FALSE) {
-    .Call(`_zzfisher_rxc_net_bound_cpp`, dat, exact_fallback, stats)
-}
-
-.rxc_net_bound2_cpp <- function(dat, stats = FALSE) {
-    .Call(`_zzfisher_rxc_net_bound2_cpp`, dat, stats)
-}
-
-.rxc_net_bound_lean_cpp <- function(dat, stats = FALSE) {
-    .Call(`_zzfisher_rxc_net_bound_lean_cpp`, dat, stats)
-}
-
-.rxc_net_fast_cpp <- function(dat, orient = 0L, stats = FALSE) {
-    .Call(`_zzfisher_rxc_net_fast_cpp`, dat, orient, stats)
+.rxc_net_exact_cpp <- function(dat_in) {
+    .Call(`_zzfisher_rxc_net_exact_cpp`, dat_in)
 }
 
 .rxc_net_g2_cpp <- function(dat, stat = "g2", exact2 = TRUE, finish = TRUE, group = TRUE, stats = FALSE) {
     .Call(`_zzfisher_rxc_net_g2_cpp`, dat, stat, exact2, finish, group, stats)
 }
 
-.rxc_net_simple_cpp <- function(dat) {
-    .Call(`_zzfisher_rxc_net_simple_cpp`, dat)
+.rxc_net_graph_cpp <- function(dat, stats = FALSE) {
+    .Call(`_zzfisher_rxc_net_graph_cpp`, dat, stats)
 }
 
-.rxc_net_simple2_cpp <- function(dat, stats = FALSE) {
-    .Call(`_zzfisher_rxc_net_simple2_cpp`, dat, stats)
+.rxc_net_keys_cpp <- function(dat, orient = 0L, stats = FALSE) {
+    .Call(`_zzfisher_rxc_net_keys_cpp`, dat, orient, stats)
 }
 
-.rxc_net_sweep_cpp <- function(dat_in) {
-    .Call(`_zzfisher_rxc_net_sweep_cpp`, dat_in)
+.rxc_net_lazy_cpp <- function(dat, exact_fallback = FALSE, stats = FALSE) {
+    .Call(`_zzfisher_rxc_net_lazy_cpp`, dat, exact_fallback, stats)
 }
 
-.rxc_tree_dp_cpp <- function(dat_in) {
-    .Call(`_zzfisher_rxc_tree_dp_cpp`, dat_in)
+.rxc_net_only_cpp <- function(dat, stats = FALSE) {
+    .Call(`_zzfisher_rxc_net_only_cpp`, dat, stats)
 }
 
-.rxc_tree_memo_cpp <- function(dat) {
-    .Call(`_zzfisher_rxc_tree_memo_cpp`, dat)
+.rxc_net_plain_cpp <- function(dat) {
+    .Call(`_zzfisher_rxc_net_plain_cpp`, dat)
 }
 
-.rxck_net_ci_cpp <- function(dat) {
-    .Call(`_zzfisher_rxck_net_ci_cpp`, dat)
+.rxc_net_tree_cpp <- function(dat, stats = FALSE) {
+    .Call(`_zzfisher_rxc_net_tree_cpp`, dat, stats)
 }
 
-.rxck_tree_memo_cpp <- function(dat) {
-    .Call(`_zzfisher_rxck_tree_memo_cpp`, dat)
+.rxc_tree_twocol_cpp <- function(dat_in) {
+    .Call(`_zzfisher_rxc_tree_twocol_cpp`, dat_in)
+}
+
+.rxc_tree_walk_cpp <- function(dat) {
+    .Call(`_zzfisher_rxc_tree_walk_cpp`, dat)
+}
+
+.rxck_net_strata_cpp <- function(dat) {
+    .Call(`_zzfisher_rxck_net_strata_cpp`, dat)
+}
+
+.rxck_tree_layers_cpp <- function(dat) {
+    .Call(`_zzfisher_rxck_tree_layers_cpp`, dat)
 }
 

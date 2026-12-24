@@ -1,4 +1,4 @@
-// rx2_tree_memo.c
+// rx2_tree_peak.c
 // Pure C99 tree-traversal kernel for Fisher's exact test on m x 2
 // tables, redesigned around the c = 2 separability of the
 // objective (docs/tree_memo_efficiency_review_2026-08-04.md).
@@ -382,7 +382,7 @@ static void traverse(int k, int a, double prob_prefix,
            bd, hd, pd, 0, y_lo, a, c2, s->r[k]);
 }
 
-double rx2_tree_memo_c_impl(int *dat, int m) {
+double rx2_tree_peak_c_impl(int *dat, int m) {
     if (m < 2) return 1.0;
     if (m > MAX_ROWS)
         Rf_error("Too many rows (max %d)", MAX_ROWS);

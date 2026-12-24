@@ -67,7 +67,7 @@ expect_true(is.character(err_rxck) &&
 
 # r x c oracle: every wired dispatcher must match fisher.test() on a
 # set of test cases. All eight currently route to the same underlying
-# kernel (.rxc_tree_memo_cpp), so agreement is mechanical, but the
+# kernel (.rxc_tree_walk_cpp), so agreement is mechanical, but the
 # assertion protects against accidental regression in any dispatcher
 # wiring.
 rxc_cases <- list(
