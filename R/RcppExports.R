@@ -49,6 +49,10 @@
     .Call(`_zzfisher_rx2_tree_s4_c`, dat)
 }
 
+.rx2_tree_scan_cpp <- function(dat) {
+    .Call(`_zzfisher_rx2_tree_scan_cpp`, dat)
+}
+
 .rxc_net_exact_cpp <- function(dat_in) {
     .Call(`_zzfisher_rxc_net_exact_cpp`, dat_in)
 }

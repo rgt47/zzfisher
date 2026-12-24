@@ -19,7 +19,8 @@ internal_kernels <- list(
   net_g2      = list('.rxc_net_g2_cpp'),
   net_g2_fisher = list('.rxc_net_g2_cpp', stat = 'fisher'),
   net_sweep   = list('.rx2_net_sweep_cpp', two_col = TRUE),
-  tree_peak   = list('.rx2_tree_peak_c', two_col = TRUE)
+  tree_peak   = list('.rx2_tree_peak_c', two_col = TRUE),
+  tree_scan   = list('.rx2_tree_scan_cpp', two_col = TRUE)
 )
 
 # The p-value of one kernel, or NA for a two-column kernel on a table

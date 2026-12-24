@@ -161,6 +161,17 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// rx2_tree_scan_cpp
+double rx2_tree_scan_cpp(Rcpp::IntegerMatrix dat);
+RcppExport SEXP _zzfisher_rx2_tree_scan_cpp(SEXP datSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::IntegerMatrix >::type dat(datSEXP);
+    rcpp_result_gen = Rcpp::wrap(rx2_tree_scan_cpp(dat));
+    return rcpp_result_gen;
+END_RCPP
+}
 // rxc_net_exact_cpp
 double rxc_net_exact_cpp(IntegerMatrix dat_in);
 RcppExport SEXP _zzfisher_rxc_net_exact_cpp(SEXP dat_inSEXP) {
@@ -315,6 +326,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"_zzfisher_rx2_tree_memo_profile", (DL_FUNC) &_zzfisher_rx2_tree_memo_profile, 1},
     {"_zzfisher_rx2_tree_peak_c", (DL_FUNC) &_zzfisher_rx2_tree_peak_c, 1},
     {"_zzfisher_rx2_tree_s4_c", (DL_FUNC) &_zzfisher_rx2_tree_s4_c, 1},
+    {"_zzfisher_rx2_tree_scan_cpp", (DL_FUNC) &_zzfisher_rx2_tree_scan_cpp, 1},
     {"_zzfisher_rxc_net_exact_cpp", (DL_FUNC) &_zzfisher_rxc_net_exact_cpp, 1},
     {"_zzfisher_rxc_net_g2_cpp", (DL_FUNC) &_zzfisher_rxc_net_g2_cpp, 6},
     {"_zzfisher_rxc_net_graph_cpp", (DL_FUNC) &_zzfisher_rxc_net_graph_cpp, 2},

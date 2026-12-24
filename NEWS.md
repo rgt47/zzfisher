@@ -39,6 +39,10 @@
   | `rxc_net_bound` | `rxc_net_lazy` |
   | `rxc_net_sweep` | `rxc_net_exact` |
 
+* New internal kernel `rx2_tree_scan.cpp`: a tree search for r x 2
+  tables in under 70 code lines. It checks every child against exact bounds
+  and uses no logarithms. It has no limit of 20 rows. No exported
+  function uses it yet.
 * `test_reference_internal.R` checks the internal kernels against
   stored p-values.
 
