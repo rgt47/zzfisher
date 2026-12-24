@@ -26,7 +26,9 @@ accept.
 }
 \details{
 \describe{
-\item{\code{'auto'}}{Currently \code{'net_tree'} for every table.}
+\item{\code{'auto'}}{\code{'net_sweep'} for a table with two rows or
+two columns, unless the other variable has at most three levels
+and the total is above 300. Otherwise \code{'net_tree'}.}
 \item{\code{'net_tree'}}{Network algorithm with two tree steps. A
 table too large for its state keys goes to \code{'tree_walk'}.}
 \item{\code{'net_sweep'}}{Network that sweeps row by row. Needs

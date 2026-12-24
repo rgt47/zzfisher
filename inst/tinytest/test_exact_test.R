@@ -35,6 +35,22 @@ expect_inherits(res, 'htest')
 expect_identical(res$data.name, 'tabs$general')
 expect_true(grepl('[net_tree]', res$method, fixed = TRUE),
   info = 'auto reports the algorithm it ran')
+ran <- function(x) sub('.*\\[(.*)\\].*', '\\1', exact_test(x)$method)
+expect_identical(ran(tabs$tall), 'net_sweep')
+expect_identical(ran(tabs$wide), 'net_sweep')
+expect_identical(ran(tabs$square), 'net_sweep')
+large <- cbind(c(80, 70, 60), c(50, 90, 75))
+expect_identical(ran(large), 'net_tree',
+  info = 'few levels and a large total go to net_tree')
+expect_identical(ran(rbind(large, c(40, 45))), 'net_sweep')
+for (x in list(large, t(large), rbind(large, c(40, 45)))) {
+  expect_true(rel(exact_test(x)$p.value,
+    exact_test(x, method = 'net_tree')$p.value) < 1e-9,
+    info = 'auto does not change the p-value')
+}
+expect_error(exact_test(cbind(c(NA, 1), c(2, 3))), 'NA')
+expect_error(exact_test(cbind(c(1.5, 1), c(2, 3))), 'whole-number')
+expect_identical(exact_test(cbind(c(0, 0), c(2, 3)))$p.value, 1)
 expect_error(exact_test(tabs$general, method = 'no_such'))
 expect_error(exact_test(matrix(c(-1, 2, 3, 4), 2)), 'negative')
 

@@ -19,6 +19,11 @@
   in either orientation. The older functions, named after algorithms,
   are unchanged and remain available.
 
+* `exact_test()` with its default `method = 'auto'` now runs `net_sweep`
+  on a table with two rows or two columns, which is usually faster.
+  With two or three levels of the other variable and a total above 300
+  it still runs `net_tree`.
+
 ## Internal names
 
 * Kernels are now named by table shape, method and distinguishing

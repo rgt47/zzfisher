@@ -27,6 +27,15 @@
        'columns', call. = FALSE)
 }
 
+# The faster of two kernels for a two-way table. net_sweep needs two
+# columns or two rows. Its time grows with the counts, so with only two
+# or three levels of the other variable and a large total net_tree is
+# faster (dev/scripts/benchmark_auto_method.R).
+.auto_method <- function(dat) {
+  few_large <- max(dim(dat)) <= 3L && sum(dat) > 300
+  if (min(dim(dat)) == 2L && !few_large) 'net_sweep' else 'net_tree'
+}
+
 #' Fisher's exact test of independence in a two-way table
 #'
 #' Tests whether rows and columns are independent, given both margins.
@@ -35,7 +44,9 @@
 #' accept.
 #'
 #' \describe{
-#'   \item{\code{'auto'}}{Currently \code{'net_tree'} for every table.}
+#'   \item{\code{'auto'}}{\code{'net_sweep'} for a table with two rows or
+#'     two columns, unless the other variable has at most three levels
+#'     and the total is above 300. Otherwise \code{'net_tree'}.}
 #'   \item{\code{'net_tree'}}{Network algorithm with two tree steps. A
 #'     table too large for its state keys goes to \code{'tree_walk'}.}
 #'   \item{\code{'net_sweep'}}{Network that sweeps row by row. Needs
@@ -68,7 +79,7 @@ exact_test <- function(dat, method = c('auto', 'net_tree', 'net_sweep',
   dname <- deparse1(substitute(dat))
   method <- match.arg(method)
   .need_2d(dat, 'exact_test()')
-  if (method == 'auto') method <- 'net_tree'
+  if (method == 'auto') method <- .auto_method(dat)
   pval <- switch(method,
     net_tree    = .net_tree(dat),
     net_sweep   = .rx2_net_sweep_cpp(.as_two_columns(dat, method)),
