@@ -38,6 +38,14 @@ struct Sweep {
   std::vector<double> hi, lo, all;  // max, min, sum over completions
   std::vector<std::vector<double>> g;  // row factors, largest = 1
   double t = 1.0 + 3.45254e-7;      // threshold on the product
+  size_t work = 0;                  // steps since the last interrupt check
+
+  // Let the user stop a long run; rare enough to cost nothing.
+  void tick(size_t steps) {
+    if ((work += steps) < 5000000) return;
+    work = 0;
+    Rcpp::checkUserInterrupt();
+  }
 
   explicit Sweep(const Rcpp::IntegerMatrix& dat) : m(dat.nrow()), R(m + 1) {
     const int c0 = Rcpp::sum(dat(Rcpp::_, 0));
@@ -74,12 +82,14 @@ struct Sweep {
     for (int k = m - 1; k >= 0; --k) {
       const int a0 = std::max(0, c - (R[0] - R[k])), a1 = std::min(c, R[k]);
       double *H = &hi[k * w], *L = &lo[k * w], *S = &all[k * w];
-      for (int y = 0; y <= r[k]; ++y)
+      for (int y = 0; y <= r[k]; ++y) {
+        tick(a1 - a0 + 1);
         for (int a = std::max(a0, y); a <= std::min(a1, y + R[k + 1]); ++a) {
           H[a] = std::max(H[a], g[k][y] * H[w + a - y]);
           L[a] = std::min(L[a], g[k][y] * L[w + a - y]);
           S[a] += g[k][y] * S[w + a - y];
         }
+      }
     }
   }
   std::vector<Record> tmp;          // working storage, kept for reuse
@@ -144,6 +154,7 @@ struct Sweep {
           p += s * f * all[i];             // every completion counts
           const Record* z = x;
           while (z < end && z->q * l <= t) ++z;
+          tick((z - b) + next[a - y].size());
           if (x < z) merge(next[a - y], x, z, f);  // some count
         }
         now[a].clear();

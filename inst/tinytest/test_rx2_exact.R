@@ -42,6 +42,20 @@ for (i in 1:40) {
   expect_equal(kernels$net_sweep(x[m:1, 2:1]), a, tolerance = 1e-13,
     info = 'order of rows and columns changes nothing')
 }
+
+# A table that would run for minutes must stop when asked. Rcpp turns
+# the time limit into an interrupt.
+r <- c(400L, 310L, 520L, 280L, 450L, 390L, 350L, 470L, 430L)
+y <- c(171L, 110L, 219L, 104L, 188L, 143L, 151L, 180L, 183L)
+hard <- cbind(y, r - y, deparse.level = 0)
+stopped <- tryCatch({
+  setTimeLimit(elapsed = 0.5, transient = TRUE)
+  kernels$net_sweep(hard)
+  'finished'
+}, interrupt = function(e) 'stopped', error = function(e) 'stopped')
+setTimeLimit()
+expect_identical(stopped, 'stopped', info = 'net_sweep can be interrupted')
+
 expect_error(kernels$net_sweep(matrix(1:6, 2)), '2 columns')
 expect_error(kernels$net_sweep(matrix(c(-1L, 2L, 3L, 4L), 2)),
   'non-negative')
