@@ -68,6 +68,11 @@
   integer limit. They now stop with an error, also on `NA`.
 * `net_sweep` now checks for a user interrupt, so a long run can be
   stopped.
+* `net_sweep` is faster on tables with few rows and large row totals,
+  about ten times on 3 x 2 tables with row totals near 1,000. It finds
+  the largest and smallest completions with few trials, computes only
+  the counts of a row that can occur, and finishes the last two rows
+  without sorting. P-values are unchanged up to rounding.
 * `test_rx2_exact.R` checks two r x 2 kernels against p-values computed
   in integer arithmetic (`tools/make-exact-rx2.py`).
 * New kernel `rx2_tree_scan.cpp`: a tree search for r x 2

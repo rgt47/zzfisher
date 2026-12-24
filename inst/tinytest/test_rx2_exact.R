@@ -74,6 +74,44 @@ for (k in names(kernels)) {
   expect_error(kernels[[k]](cbind(c(NA, 1L), c(2L, 3L))), 'NA')
 }
 
+# Exact p-values (dev/python/net_scan.py) of tables with large rows.
+# On the first two, products far from the center round to zero, and a
+# search for the largest completion that starts from the previous one
+# gets lost there and gives 1. The others have one large row and very
+# small ones, where only a few counts of the large row can occur.
+large_rows <- list(
+  list(c(615, 704, 628),
+    c(1699, 1917, 1749), 0.8726524541337802),
+  list(c(501, 585, 404, 411),
+    c(1081, 1311, 882, 910), 0.8528534264392222),
+  list(c(301, 0, 3),
+    c(782, 2, 7), 0.7337017537400441),
+  list(c(233, 4, 0),
+    c(701, 14, 1), 1.0),
+  list(c(159, 1, 1),
+    c(926, 2, 3), 0.2080937326414803),
+  list(c(1, 79, 0, 21),
+    c(3, 2000, 4, 218), 0.0007508252953493242)
+)
+for (z in large_rows) {
+  got <- kernels$net_sweep(cbind(z[[1]], z[[2]] - z[[1]]))
+  expect_true(abs(got / z[[3]] - 1) < 1e-13,
+    info = paste('large rows:', paste(z[[2]], collapse = ', ')))
+}
+
+# Rows from 1 to several hundred in one table, against tree_scan.
+set.seed(20261224)
+for (i in 1:60) {
+  m <- sample(3:5, 1)
+  r <- round(exp(runif(m, 0, log(c(900, 250, 60)[m - 2]))))
+  y <- rbinom(m, r, runif(1, 0.05, 0.5))
+  x <- cbind(y, r - y, deparse.level = 0)
+  storage.mode(x) <- 'integer'
+  a <- kernels$net_sweep(x)
+  expect_true(abs(a / kernels$tree_scan(x) - 1) < 1e-11,
+    info = paste('uneven rows, table', i))
+}
+
 # A table that would run for minutes must stop when asked. Rcpp turns
 # the time limit into an interrupt.
 r <- c(400L, 310L, 520L, 280L, 450L, 390L, 350L, 470L, 430L)

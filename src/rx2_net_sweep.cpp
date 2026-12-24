@@ -13,13 +13,14 @@
 // If even its largest completion is no more probable than the observed
 // table, the whole family counts and its sum is added. If its smallest
 // completion is more probable, the record is dropped. Otherwise it is
-// merged into the list of the next state. The last two rows need one
-// sum per record.
+// merged into the list of the next state. With two rows left, the
+// completions that count are the two ends of the range, so their sum
+// only grows from one record to the next.
 //
 // No logarithms are used. Each row's factors are choose(r, y) odds^y,
-// divided by the largest in the row. Since the y_k sum to a fixed
-// total, the power of odds is the same for every table and changes no
-// comparison. With odds = c / (n - c) the factors near the expected
+// divided by the largest in the row, and only for the counts that can
+// occur. Since the y_k sum to a fixed total, the power of odds is the
+// same for every table and changes no comparison. With odds = c / (n - c) the factors near the expected
 // counts are close to 1, however large the rows are.
 //
 // Probabilities use the same factors divided by their row sum. They
@@ -56,6 +57,18 @@ struct Sweep {
     Rcpp::checkUserInterrupt();
   }
 
+  // choose(n, y) odds^y for y = y0..y1, divided by the largest.
+  static std::vector<double> factors(int n, double odds, int y0, int y1) {
+    const int mode = (n + 1.0) * odds / (1.0 + odds);
+    const int top = std::min(std::max(mode, y0), y1);
+    std::vector<double> f(y1 + 1, 0.0);
+    f[top] = 1.0;
+    for (int y = top; y < y1; ++y) f[y + 1] = f[y] * (n - y) / (y + 1) * odds;
+    for (int y = top; y > y0; --y)
+      f[y - 1] = f[y] * y / ((n - y + 1) * odds);
+    return f;
+  }
+
   explicit Sweep(const Rcpp::IntegerMatrix& dat) : m(dat.nrow()), R(m + 1) {
     const int c0 = Rcpp::sum(dat(Rcpp::_, 0));
     const int c1 = Rcpp::sum(dat(Rcpp::_, 1));
@@ -68,12 +81,10 @@ struct Sweep {
       rows.push_back({dat(i, 0) + dat(i, 1), dat(i, c0 > c1)});
     std::sort(rows.begin(), rows.end());
     for (const auto& x : rows) {
-      const int n = x.first, mode = (n + 1.0) * c / (c0 + c1);
-      std::vector<double> f(n + 1, 1.0);
-      for (int y = mode; y < n; ++y)
-        f[y + 1] = f[y] * (n - y) / (y + 1) * odds;
-      for (int y = mode; y > 0; --y)
-        f[y - 1] = f[y] * y / ((n - y + 1) * odds);
+      const int n = x.first;
+      // only the counts that can occur, given the other rows
+      std::vector<double> f =
+        factors(n, odds, std::max(0, n - std::max(c0, c1)), std::min(n, c));
       obs.add_row(n, f[x.second]);
       s.push_back(1.0 / std::accumulate(f.begin(), f.end(), 0.0));
       log_s += std::log(s.back());
@@ -82,30 +93,70 @@ struct Sweep {
     }
     for (int k = m - 1; k >= 0; --k) R[k] = R[k + 1] + r[k];
     t = obs.t;
-    bounds();
+    bounds(odds);
   }
-  // Row k from row k + 1, only for the totals that can occur.
-  void bounds() {
+  // Row k from row k + 1, only for the totals that can occur. For small
+  // rows every y is tried. For large rows three facts save most of the
+  // work. The factors rise and then fall, with falling ratios.
+  // - The best y is near the proportional share of a: start there, climb.
+  // - A smallest product leaves at most one row strictly between 0 and
+  //   its total, so y is 0, r[k], or a minus a sum of later row totals.
+  // - The probabilities are binomial, up to a constant.
+  void bounds(double odds) {
     const size_t size = size_t(m + 1) * w;
     hi.assign(size, 0.0);
     lo.assign(size, R_PosInf);
     all = hi;
     hi[size - w] = lo[size - w] = all[size - w] = 1.0;
+    std::vector<int> sums(1, 0);        // sums of the later row totals
     for (int k = m - 1; k >= 0; --k) {
       const int a0 = std::max(0, c - (R[0] - R[k])), a1 = std::min(c, R[k]);
-      double *H = &hi[k * w], *L = &lo[k * w], *S = &all[k * w];
-      for (int y = 0; y <= r[k]; ++y) {
-        tick(a1 - a0 + 1);
-        for (int a = std::max(a0, y); a <= std::min(a1, y + R[k + 1]); ++a) {
-          H[a] = std::max(H[a], g[k][y] * H[w + a - y]);
-          L[a] = std::min(L[a], g[k][y] * L[w + a - y]);
-          S[a] += g[k][y] * s[k] * S[w + a - y];
-        }
+      const double *G = g[k].data(), *H = &hi[(k + 1) * w],
+                   *L = &lo[(k + 1) * w], *S = &all[(k + 1) * w];
+      const bool few = 2 * sums.size() < size_t(std::min(r[k], a1 - a0));
+      tick((a1 - a0 + 1) * (few ? sums.size() : size_t(r[k])));
+      if (!few) {                       // the sums only become more
+        for (int a = a0; a <= a1; ++a) try_all(k, a, G, H, L, S);
+        continue;
       }
+      const std::vector<double> f = factors(R[k], odds, a0, a1);
+      const int top = std::max_element(f.begin(), f.end()) - f.begin();
+      try_all(k, top, G, H, L, S);
+      const double scale = all[k * w + top];
+      const double share = double(r[k]) / R[k];
+      for (int a = a0; a <= a1; ++a) {
+        const int y0 = std::max(0, a - R[k + 1]), y1 = std::min(r[k], a);
+        int y = std::min(std::max(int(a * share + 0.5), y0), y1);
+        while (y < y1 && G[y + 1] * H[a - y - 1] > G[y] * H[a - y]) ++y;
+        while (y > y0 && G[y - 1] * H[a - y + 1] > G[y] * H[a - y]) --y;
+        double low = std::min(G[y0] * L[a - y0], G[y1] * L[a - y1]);
+        for (int x : sums)
+          if (a - x >= y0 && a - x <= y1) low = std::min(low, G[a - x] * L[x]);
+        hi[k * w + a] = G[y] * H[a - y];
+        lo[k * w + a] = low;
+        all[k * w + a] = f[a] * scale;
+      }
+      const size_t old = sums.size();
+      for (size_t i = 0; i < old; ++i)
+        if (sums[i] + r[k] <= c) sums.push_back(sums[i] + r[k]);
+      std::inplace_merge(sums.begin(), sums.begin() + old, sums.end());
+      sums.erase(std::unique(sums.begin(), sums.end()), sums.end());
     }
   }
+  void try_all(int k, int a, const double* G, const double* H,
+               const double* L, const double* S) {
+    double h = 0.0, l = R_PosInf, u = 0.0;
+    const int y1 = std::min(r[k], a);
+    for (int y = std::max(0, a - R[k + 1]); y <= y1; ++y) {
+      h = std::max(h, G[y] * H[a - y]);
+      l = std::min(l, G[y] * L[a - y]);
+      u += G[y] * S[a - y];
+    }
+    hi[k * w + a] = h;
+    lo[k * w + a] = l;
+    all[k * w + a] = u * s[k];
+  }
   std::vector<Record> tmp;          // working storage, kept for reuse
-  std::vector<double> e, sum;
 
   // Merge the records b..e, scaled by f, into the sorted list d.
   // Records whose products agree to 1e-12 become one. fu scales the
@@ -131,24 +182,23 @@ struct Sweep {
     for (; b < end; ++b) put(b->q * f, b->u * fu);
     d.assign(tmp.begin(), tmp.end());
   }
-  // Two rows left: sort the products of their factors once, then each
-  // record needs one sum. The cut only moves down as q grows.
+  // Two rows left: the products of their factors rise and then fall, so
+  // those that count for a record are the two ends of the range. From
+  // the largest q to the smallest the ends only grow.
   double last_two(int a, const std::vector<Record>& recs) {
-    const int k = m - 2, y0 = std::max(0, a - r[k + 1]);
-    e.clear();
-    sum.assign(1, 0.0);
-    for (int y = y0; y <= std::min(r[k], a); ++y)
-      e.push_back(g[k][y] * g[k + 1][a - y]);
-    std::sort(e.begin(), e.end());
-    for (double x : e) sum.push_back(sum.back() + x);
-    const double s2 = s[k] * s[k + 1];
-    double p = 0.0;
-    size_t j = e.size();
-    for (const Record& x : recs) {
-      while (j > 0 && x.q * e[j - 1] > t) --j;
-      p += x.u * s2 * sum[j];
+    const int k = m - 2;
+    const double *G = g[k].data(), *F = g[k + 1].data();
+    int y0 = std::max(0, a - r[k + 1]), y1 = std::min(r[k], a);
+    double p = 0.0, sum = 0.0;
+    tick(y1 - y0 + recs.size());
+    for (auto x = recs.rbegin(); x != recs.rend(); ++x) {
+      for (double e; y0 <= y1 && x->q * (e = G[y0] * F[a - y0]) <= t; ++y0)
+        sum += e;
+      for (double e; y0 <= y1 && x->q * (e = G[y1] * F[a - y1]) <= t; --y1)
+        sum += e;
+      p += x->u * sum;
     }
-    return p;
+    return p * s[k] * s[k + 1];
   }
   double sweep() {
     if (hi[c] <= t) return all[c];
