@@ -22,7 +22,7 @@
 ## Internal names
 
 * Kernels are now named by table shape, method and distinguishing
-  trait. No algorithm changed.
+  trait. The renaming itself changed no algorithm.
 
   | Old | New |
   |---|---|
@@ -39,6 +39,14 @@
   | `rxc_net_bound` | `rxc_net_lazy` |
   | `rxc_net_sweep` | `rxc_net_exact` |
 
+* `rx2_net_sweep.cpp`, the r x 2 kernel of `net_sweep_cpp()` and of
+  `exact_test(method = 'net_sweep')`, is rewritten without logarithms
+  and with records merged on arrival. It is shorter, faster on tables
+  with many rows, and agrees with exact arithmetic to about 1e-15; the
+  earlier version was off by up to 3e-11. That version stays as the
+  internal `rx2_net_sweep_log.cpp`.
+* `test_rx2_exact.R` checks two r x 2 kernels against p-values computed
+  in integer arithmetic (`tools/make-exact-rx2.py`).
 * New internal kernel `rx2_tree_scan.cpp`: a tree search for r x 2
   tables in under 70 code lines. It checks every child against exact bounds
   and uses no logarithms. It has no limit of 20 rows. No exported

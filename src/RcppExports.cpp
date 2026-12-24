@@ -84,14 +84,25 @@ BEGIN_RCPP
 END_RCPP
 }
 // rx2_net_sweep_cpp
-double rx2_net_sweep_cpp(IntegerMatrix dat, double eps_merge);
-RcppExport SEXP _zzfisher_rx2_net_sweep_cpp(SEXP datSEXP, SEXP eps_mergeSEXP) {
+double rx2_net_sweep_cpp(Rcpp::IntegerMatrix dat);
+RcppExport SEXP _zzfisher_rx2_net_sweep_cpp(SEXP datSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::IntegerMatrix >::type dat(datSEXP);
+    rcpp_result_gen = Rcpp::wrap(rx2_net_sweep_cpp(dat));
+    return rcpp_result_gen;
+END_RCPP
+}
+// rx2_net_sweep_log_cpp
+double rx2_net_sweep_log_cpp(IntegerMatrix dat, double eps_merge);
+RcppExport SEXP _zzfisher_rx2_net_sweep_log_cpp(SEXP datSEXP, SEXP eps_mergeSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
     Rcpp::traits::input_parameter< IntegerMatrix >::type dat(datSEXP);
     Rcpp::traits::input_parameter< double >::type eps_merge(eps_mergeSEXP);
-    rcpp_result_gen = Rcpp::wrap(rx2_net_sweep_cpp(dat, eps_merge));
+    rcpp_result_gen = Rcpp::wrap(rx2_net_sweep_log_cpp(dat, eps_merge));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -319,7 +330,8 @@ static const R_CallMethodDef CallEntries[] = {
     {"_zzfisher_xfmax_unequal_r", (DL_FUNC) &_zzfisher_xfmax_unequal_r, 4},
     {"_zzfisher_binom_joint_r", (DL_FUNC) &_zzfisher_binom_joint_r, 6},
     {"_zzfisher_rx2_net_dp_cpp", (DL_FUNC) &_zzfisher_rx2_net_dp_cpp, 1},
-    {"_zzfisher_rx2_net_sweep_cpp", (DL_FUNC) &_zzfisher_rx2_net_sweep_cpp, 2},
+    {"_zzfisher_rx2_net_sweep_cpp", (DL_FUNC) &_zzfisher_rx2_net_sweep_cpp, 1},
+    {"_zzfisher_rx2_net_sweep_log_cpp", (DL_FUNC) &_zzfisher_rx2_net_sweep_log_cpp, 2},
     {"_zzfisher_rx2_net_vander_cpp", (DL_FUNC) &_zzfisher_rx2_net_vander_cpp, 1},
     {"_zzfisher_rx2_tree_dp_cpp", (DL_FUNC) &_zzfisher_rx2_tree_dp_cpp, 1},
     {"_zzfisher_rx2_tree_memo_cpp", (DL_FUNC) &_zzfisher_rx2_tree_memo_cpp, 1},
