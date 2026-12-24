@@ -31,6 +31,14 @@ protocol. `ZZFISHER_TREE` chooses the tree kernel (`scan` or `peak`) in
 `benchmark_workspace_fallback.R`. On macOS,
 start the timing scripts with `env -u MallocSpaceEfficient`.
 
+## Short R programs
+
+`R/tree_scan.R` (21 code lines) and `R/net_scan.R` (26) are Fisher's
+exact test for r x 2 tables in base R. The first follows one partial
+table at a time under exact bounds; the second also merges equivalent
+partial tables. They are written to be read. The package uses the
+faster C++ programs. `R/test_scan.R` tests both.
+
 ## Python reference
 
 `python/net_scan.py` is Fisher's exact test for r x 2 tables in integer
