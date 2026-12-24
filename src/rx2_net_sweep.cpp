@@ -20,8 +20,9 @@
 // No logarithms are used. Each row's factors are choose(r, y) odds^y,
 // divided by the largest in the row, and only for the counts that can
 // occur. Since the y_k sum to a fixed total, the power of odds is the
-// same for every table and changes no comparison. With odds = c / (n - c) the factors near the expected
-// counts are close to 1, however large the rows are.
+// same for every table and changes no comparison. With odds =
+// c / (n - c) the factors near the expected counts are close to 1,
+// however large the rows are.
 //
 // Probabilities use the same factors divided by their row sum. They
 // are carried next to the products, instead of counts of tables, which
@@ -62,10 +63,13 @@ struct Sweep {
     const int mode = (n + 1.0) * odds / (1.0 + odds);
     const int top = std::min(std::max(mode, y0), y1);
     std::vector<double> f(y1 + 1, 0.0);
+    // Ratios of neighbors first: these divisions do not wait for each
+    // other, as they would in the products.
+    for (int y = top; y < y1; ++y) f[y + 1] = (n - y) * odds / (y + 1);
+    for (int y = top; y > y0; --y) f[y - 1] = y / ((n - y + 1) * odds);
     f[top] = 1.0;
-    for (int y = top; y < y1; ++y) f[y + 1] = f[y] * (n - y) / (y + 1) * odds;
-    for (int y = top; y > y0; --y)
-      f[y - 1] = f[y] * y / ((n - y + 1) * odds);
+    for (int y = top; y < y1; ++y) f[y + 1] *= f[y];
+    for (int y = top; y > y0; --y) f[y - 1] *= f[y];
     return f;
   }
 
@@ -107,13 +111,20 @@ struct Sweep {
     hi.assign(size, 0.0);
     lo.assign(size, R_PosInf);
     all = hi;
-    hi[size - w] = lo[size - w] = all[size - w] = 1.0;
+    // One row left: its factors are the only completions.
+    for (int a = std::max(0, c - R[0] + r[m - 1]); a <= std::min(c, r[m - 1]);
+         ++a) {
+      const size_t i = size_t(m - 1) * w + a;
+      hi[i] = lo[i] = g[m - 1][a];
+      all[i] = hi[i] * s[m - 1];
+    }
     std::vector<int> sums(1, 0);        // sums of the later row totals
-    for (int k = m - 1; k >= 0; --k) {
+    if (r[m - 1] <= c) sums.push_back(r[m - 1]);
+    for (int k = m - 2; k >= 0; --k) {
       const int a0 = std::max(0, c - (R[0] - R[k])), a1 = std::min(c, R[k]);
       const double *G = g[k].data(), *H = &hi[(k + 1) * w],
                    *L = &lo[(k + 1) * w], *S = &all[(k + 1) * w];
-      const bool few = 2 * sums.size() < size_t(std::min(r[k], a1 - a0));
+      const bool few = a1 - a0 > 1 && 2 * sums.size() < size_t(r[k]);
       tick((a1 - a0 + 1) * (few ? sums.size() : size_t(r[k])));
       if (!few) {                       // the sums only become more
         for (int a = a0; a <= a1; ++a) try_all(k, a, G, H, L, S);

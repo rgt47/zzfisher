@@ -105,7 +105,8 @@ for (i in seq_len(nrow(grid))) {
   })
 }
 
-set.seed(20261225)
+# Not the tables that net_sweep was tuned on (seed 20261225).
+set.seed(20261226)
 top <- c('3' = 1000, '4' = 300, '5' = 100, '6' = 50)
 uneven_x <- lapply(1:1000, function(j) {
   m <- sample(3:6, 1)
