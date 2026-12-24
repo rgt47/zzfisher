@@ -47,6 +47,12 @@ code with the package. `python/net_exact.py` does the same for r x c
 tables. `python/test_net_scan.py` and `python/test_net_exact.py` test
 them.
 
+## Julia version
+
+`julia/net_scan.jl` (28 code lines) follows `python/net_scan.py`. It
+uses integers by default and `Float64` on request, which is faster but
+can overflow on large tables. `julia/test_net_scan.jl` tests it.
+
 ## Contents
 
 - `scripts/`: the workspace's `analysis/scripts`, in the same layout:
