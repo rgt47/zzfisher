@@ -155,8 +155,8 @@ struct Sweep {
 };
 }  // namespace
 
-// [[Rcpp::export(name = ".rx2_net_sweep_cpp")]]
-double rx2_net_sweep_cpp(Rcpp::IntegerMatrix dat) {
+// [[Rcpp::export(name = ".rx2_net_sweep_cpp", rng = false)]]
+double rx2_net_sweep_cpp(const Rcpp::IntegerMatrix &dat) {
   if (dat.ncol() != 2) Rcpp::stop("dat must have exactly 2 columns");
   if (Rcpp::is_true(Rcpp::any(dat < 0)))
     Rcpp::stop("dat entries must be non-negative");

@@ -84,12 +84,11 @@ BEGIN_RCPP
 END_RCPP
 }
 // rx2_net_sweep_cpp
-double rx2_net_sweep_cpp(Rcpp::IntegerMatrix dat);
+double rx2_net_sweep_cpp(const Rcpp::IntegerMatrix& dat);
 RcppExport SEXP _zzfisher_rx2_net_sweep_cpp(SEXP datSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< Rcpp::IntegerMatrix >::type dat(datSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::IntegerMatrix& >::type dat(datSEXP);
     rcpp_result_gen = Rcpp::wrap(rx2_net_sweep_cpp(dat));
     return rcpp_result_gen;
 END_RCPP
@@ -173,12 +172,11 @@ BEGIN_RCPP
 END_RCPP
 }
 // rx2_tree_scan_cpp
-double rx2_tree_scan_cpp(Rcpp::IntegerMatrix dat);
+double rx2_tree_scan_cpp(const Rcpp::IntegerMatrix& dat);
 RcppExport SEXP _zzfisher_rx2_tree_scan_cpp(SEXP datSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
-    Rcpp::RNGScope rcpp_rngScope_gen;
-    Rcpp::traits::input_parameter< Rcpp::IntegerMatrix >::type dat(datSEXP);
+    Rcpp::traits::input_parameter< const Rcpp::IntegerMatrix& >::type dat(datSEXP);
     rcpp_result_gen = Rcpp::wrap(rx2_tree_scan_cpp(dat));
     return rcpp_result_gen;
 END_RCPP

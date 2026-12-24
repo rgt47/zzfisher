@@ -3,13 +3,14 @@
 # Times the three exact m x 2 routines on the two-column tables
 # published as worked examples or benchmark problems in the
 # literature, transcribed in
-#   analysis/data/raw_data/published_two_column_tables.csv
+#   published_two_column_tables.csv
+# (path in ZZFISHER_PUBLISHED; the file is not part of this package)
 # (cell counts in printed order, with page references). Rows
 # without cells, and rows that repeat another source's cells
 # (Pagano and Halvorsen 1981, Table 3, which reprints Mehta and
 # Patel 1980), are skipped.
 #
-# Routines: .rx2_tree_memo_c (tree), .rx2_net_sweep_cpp (network
+# Routines: ZZFISHER_TREE (tree), .rx2_net_sweep_cpp (network
 # specialization), and FEXACT through the .Call that
 # stats::fisher.test issues. FEXACT is first run at R's default
 # workspace (2e5); if it fails, the failure is recorded and it is
@@ -23,27 +24,32 @@
 # the protocol's worker process, which never forks, and the routines
 # of a table are interleaved in one call (bench_set); until then
 # they were timed one after another in the parent, after the fork.
-# The output directory follows BENCH_OUT_DIR, and BENCH_SMOKE=1
-# keeps only the tables with at most four rows.
+# BENCH_SMOKE=1 keeps only the tables with at most four rows.
 #
-# Usage (from the inner repo root, on an idle machine):
+# Usage (from the package root, on an idle machine):
 #   R CMD INSTALL --preclean --no-docs --library=<libdir> .
-#   FISHER_O2_LIB=<libdir> Rscript \
-#     analysis/scripts/benchmark_published_tables.R
+#   ZZFISHER_LIB=<libdir> Rscript \
+#     dev/scripts/benchmark_published_tables.R
 #
-# Output (in BENCH_OUT_DIR, default analysis/data/derived_data):
+# Output (in ZZFISHER_BENCH_OUT, default dev/scripts/results):
 #   published_tables_timing.csv
 #   published_tables_timing_session.txt
 
-source(file.path("analysis", "scripts", "rx2_bench_protocol.R"))
+here <- dirname(normalizePath(sub("^--file=", "",
+  grep("^--file=", commandArgs(FALSE), value = TRUE))))
+source(file.path(here, "rx2_bench_protocol.R"))
 write_session("published_tables_timing_session.txt")
-ns <- asNamespace("fisherexacttestrx2")
-tree <- get(".rx2_tree_memo_c", ns)
+ns <- asNamespace("zzfisher")
+tree <- tree_kernel
 sweep <- get(".rx2_net_sweep_cpp", ns)
 C_Fexact <- stats:::C_Fexact
 fexact <- function(x, ws) .Call(C_Fexact, x, c(-1, 100, 0), ws, 30L)
 
-pub <- read.csv("analysis/data/raw_data/published_two_column_tables.csv",
+pub_file <- Sys.getenv("ZZFISHER_PUBLISHED")
+if (!file.exists(pub_file)) {
+  stop("Set ZZFISHER_PUBLISHED to published_two_column_tables.csv")
+}
+pub <- read.csv(pub_file,
                 colClasses = c(p_published = "character"))
 pub <- pub[nzchar(pub$row1) & !grepl("^ph81_t3_", pub$label), ]
 if (bench_smoke) {

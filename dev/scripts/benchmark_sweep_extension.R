@@ -17,17 +17,20 @@
 # interleaved in the protocol's worker process (bench_set), as in
 # the main grid.
 #
-# Usage (from the inner repo root, on an idle machine):
+# Usage (from the package root, on an idle machine):
 #   R CMD INSTALL --preclean --no-docs --library=<libdir> .
-#   FISHER_O2_LIB=<libdir> Rscript analysis/scripts/benchmark_sweep_extension.R
+#   ZZFISHER_LIB=<libdir> Rscript \
+#     dev/scripts/benchmark_sweep_extension.R
 #
-# Output (in BENCH_OUT_DIR, default analysis/data/derived_data):
+# Output (in ZZFISHER_BENCH_OUT, default dev/scripts/results):
 #   net_sweep_extension.csv          cell summaries
 #   net_sweep_extension_tables.csv   one row per drawn table
 #   net_sweep_extension_session.txt  machine, R, workspace, load
 
-source(file.path("analysis", "scripts", "rx2_bench_protocol.R"))
-sweep_int <- get(".rx2_net_sweep_cpp", asNamespace("fisherexacttestrx2"))
+here <- dirname(normalizePath(sub("^--file=", "",
+  grep("^--file=", commandArgs(FALSE), value = TRUE))))
+source(file.path(here, "rx2_bench_protocol.R"))
+sweep_int <- get(".rx2_net_sweep_cpp", asNamespace("zzfisher"))
 
 set.seed(20260411)
 rand_table <- function(m, rho) {
@@ -74,13 +77,13 @@ for (k in seq_len(nrow(cells))) {
   reasons <- character(0)
   wss <- numeric(0)
   for (dat in tables[[k]]) {
+    storage.mode(dat) <- "integer"
     if (any(colSums(dat) == 0)) {
       reasons <- c(reasons, "zero_column")
       wss <- c(wss, NA_real_)
       next
     }
     xi <- dat
-    storage.mode(xi) <- "integer"
     fx <- fexact_ws(xi)
     if (is.na(fx$p)) {
       reasons <- c(reasons, "fexact_failed")

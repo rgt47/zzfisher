@@ -18,3 +18,4 @@ CLAUDE.md
 # but intentionally not tracked so it is never pushed to public GitHub.
 /docs/
 inst/benchmarks/rxc/results/
+dev/scripts/results/

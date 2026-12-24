@@ -64,8 +64,8 @@ struct Tree {
 };
 }  // namespace
 
-// [[Rcpp::export(name = ".rx2_tree_scan_cpp")]]
-double rx2_tree_scan_cpp(Rcpp::IntegerMatrix dat) {
+// [[Rcpp::export(name = ".rx2_tree_scan_cpp", rng = false)]]
+double rx2_tree_scan_cpp(const Rcpp::IntegerMatrix &dat) {
   if (dat.ncol() != 2) Rcpp::stop("Input must be an r x 2 matrix");
   Tree s;
   s.m = dat.nrow();

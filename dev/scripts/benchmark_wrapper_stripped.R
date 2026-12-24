@@ -13,7 +13,7 @@
 #                the invocation stats::fisher.test uses, with no
 #                wrapper, at FEX_WORKSPACE (default 2e5, the
 #                fisher.test default).
-#   tree_raw   : .rx2_tree_memo_c(dat), the compiled kernel with no
+#   tree_raw   : .rx2_tree_peak_c(xi), the compiled kernel with no
 #                htest construction.
 #
 # Both wrapper-inclusive and wrapper-stripped ratios are reported.
@@ -35,20 +35,22 @@
 # logged with its reason for being kept or dropped, and the
 # traversal's p-value is checked against FEXACT and recorded.
 #
-# Usage (from the inner repo root, on an idle machine):
+# Usage (from the package root, on an idle machine):
 #   R CMD INSTALL --preclean --no-docs --library=<libdir> .
-#   FISHER_O2_LIB=<libdir> Rscript \
-#     analysis/scripts/benchmark_wrapper_stripped.R
+#   ZZFISHER_LIB=<libdir> Rscript \
+#     dev/scripts/benchmark_wrapper_stripped.R
 #
-# Output (in BENCH_OUT_DIR, default analysis/data/derived_data):
+# Output (in ZZFISHER_BENCH_OUT, default dev/scripts/results):
 #   manuscript_wrapper_stripped.csv          cell summaries
 #   manuscript_wrapper_stripped_tables.csv   one row per drawn table
 #   manuscript_wrapper_stripped_session.txt  machine, R, load
 
-source(file.path("analysis", "scripts", "rx2_bench_protocol.R"))
-ns <- asNamespace("fisherexacttestrx2")
+here <- dirname(normalizePath(sub("^--file=", "",
+  grep("^--file=", commandArgs(FALSE), value = TRUE))))
+source(file.path(here, "rx2_bench_protocol.R"))
+ns <- asNamespace("zzfisher")
 tree_memo_c <- get("tree_memo_c", ns)
-.rx2_tree_memo_c <- get(".rx2_tree_memo_c", ns)
+.rx2_tree_peak_c <- get(".rx2_tree_peak_c", ns)
 
 set.seed(20260411)
 
@@ -98,18 +100,18 @@ one_table <- function(dat) {
     out$reason <- "raw_call_disagrees"
     return(out)
   }
-  if (!probe_ok(function() .rx2_tree_memo_c(dat), budget_s)) {
+  if (!probe_ok(function() .rx2_tree_peak_c(xi), budget_s)) {
     out$reason <- "timeout"
     return(out)
   }
-  out$d_tree <- abs(.rx2_tree_memo_c(dat) - pr) / pr
-  probe <- bench_med(function() .rx2_tree_memo_c(dat), 1L)
+  out$d_tree <- abs(.rx2_tree_peak_c(xi) - pr) / pr
+  probe <- bench_med(function() .rx2_tree_peak_c(xi), 1L)
   reps <- if (probe < 0.02) 20L else if (probe < 0.2) 8L else 3L
   fs <- list(
     fisher_wrapped = function() fisher.test(dat)$p.value,
     fexact_raw     = function() fexact_raw(xi),
     tree_wrapped   = function() tree_memo_c(dat)$p.value,
-    tree_raw       = function() .rx2_tree_memo_c(dat))
+    tree_raw       = function() .rx2_tree_peak_c(xi))
   # A fast tree is interleaved with FEXACT. A slow one gets fewer
   # replicates and is timed apart from it; its time is far above
   # anything the state of the process changes.

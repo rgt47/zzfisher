@@ -22,17 +22,20 @@
 # each condition is repeated 7 times and the rows are written out.
 #
 # Usage:
-#   FISHER_O2_LIB=<lib> Rscript analysis/scripts/check_timer_state.R
-# Output: analysis/data/derived_data/rx2_timer_state.csv
+#   ZZFISHER_LIB=<libdir> Rscript \
+#     dev/scripts/check_timer_state.R
+# Output (in ZZFISHER_BENCH_OUT): rx2_timer_state.csv
 
 suppressMessages(library(parallel))
-o2_lib <- Sys.getenv('FISHER_O2_LIB')
-stopifnot(nzchar(o2_lib))
+here <- dirname(normalizePath(sub('^--file=', '',
+  grep('^--file=', commandArgs(FALSE), value = TRUE))))
+source(file.path(here, 'rx2_setup.R'))
+check_timing_env()
 timer <- makePSOCKcluster(1)
 invisible(clusterCall(timer, function(lib) {
-  suppressMessages(library(fisherexacttestrx2, lib.loc = lib))
+  suppressMessages(library(zzfisher, lib.loc = lib))
   NULL
-}, o2_lib))
+}, pkg_lib))
 x2 <- cbind(c(1L, 0L, 2L, 1L, 1L), c(1L, 2L, 0L, 1L, 1L))
 x3 <- matrix(c(2L, 0L, 1L, 1L, 3L, 1L, 1L, 0L, 3L), 3)
 
@@ -41,11 +44,11 @@ x3 <- matrix(c(2L, 0L, 1L, 1L, 3L, 1L, 1L, 0L, 3L), 3)
 run <- function(routine, x, warm, fork, child = FALSE) {
   clusterCall(timer, function(routine, x, warm, fork, child) {
     cf <- stats:::C_Fexact
-    ns <- asNamespace('fisherexacttestrx2')
+    ns <- asNamespace('zzfisher')
     k <- switch(routine,
       fexact = function(x) .Call(cf, x, c(-1, 100, 0), 2e5, 30L),
       network_rx2 = get('.rx2_net_sweep_cpp', ns),
-      tree_rxc_dp = get('.rxc_tree_dp_cpp', ns))
+      tree_rxc_dp = get('.rxc_tree_twocol_cpp', ns))
     f <- function() k(x)
     if (fork) {
       job <- parallel::mcparallel(TRUE)
@@ -91,8 +94,7 @@ for (rep in 1:7) for (r in routines) {
 }
 stopCluster(timer)
 res <- do.call(rbind, res)
-write.csv(res, file.path('analysis', 'data', 'derived_data',
-  'rx2_timer_state.csv'), row.names = FALSE)
+write.csv(res, file.path(out_dir, 'rx2_timer_state.csv'), row.names = FALSE)
 idle <- res[res$condition == 'idle', ]
 print(round(with(idle, tapply(us, list(paste(routine,
   ifelse(warm, 'warm', 'cold')), idle_s), stats::median)), 2))

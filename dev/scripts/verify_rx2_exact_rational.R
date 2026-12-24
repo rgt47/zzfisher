@@ -11,18 +11,23 @@
 # random numbers) and keeps the sparse-family tables whose recorded
 # |sweep - fisher.test| exceeds 5e-13.
 #
-# Usage (from the inner repo root; needs python3 on the PATH):
-#   Rscript analysis/scripts/verify_rx2_exact_rational.R
+# Usage (from the package root; needs python3 on the PATH):
+#   ZZFISHER_LIB=<libdir> Rscript dev/scripts/verify_rx2_exact_rational.R
 #
-# Output: analysis/data/derived_data/rx2_exact_rational.csv
+# Output (in ZZFISHER_BENCH_OUT): rx2_exact_rational.csv
 
-suppressMessages(pkgload::load_all(".", quiet = TRUE))
-ns <- asNamespace("fisherexacttestrx2")
+here <- dirname(normalizePath(sub("^--file=", "",
+  grep("^--file=", commandArgs(FALSE), value = TRUE))))
+source(file.path(here, "rx2_setup.R"))
+library(zzfisher, lib.loc = pkg_lib)
+ns <- asNamespace("zzfisher")
 sweep_k <- get(".rx2_net_sweep_cpp", ns)
-tree_k <- get(".rx2_tree_memo_c", ns)
+tree_k <- get(".rx2_tree_scan_cpp", ns)
 
-dd <- "analysis/data/derived_data"
-exa <- read.csv(file.path(dd, "rx2_exactness.csv"))
+dd <- out_dir
+exa_file <- file.path(dd, "rx2_exactness.csv")
+if (!file.exists(exa_file)) stop("Run verify_rx2_exactness.R first")
+exa <- read.csv(exa_file)
 
 set.seed(20260810)
 tabs <- list()
@@ -65,7 +70,7 @@ oracle <- function(y) {
   NA_real_
 }
 
-py <- file.path("analysis", "scripts", "rx2_exact_rational.py")
+py <- file.path(here, "rx2_exact_rational.py")
 exact_rational <- function(ys, tol = 3.45254e-7) {
   inp <- tempfile(fileext = ".txt")
   on.exit(unlink(inp))

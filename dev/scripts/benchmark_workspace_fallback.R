@@ -11,6 +11,7 @@
 #   - the run time of fisher.test() at the smallest workspace on
 #     the grid below that succeeds,
 #   - that workspace,
+# (tree_memo_c() runs the tree_peak kernel, whatever ZZFISHER_TREE is)
 # so that the fallback can be weighed against the tuning remedy.
 # Both sides are timed wrapper-inclusive (fisher.test against
 # tree_memo_c()), as a user would call them.
@@ -30,18 +31,20 @@
 # two, interleaved in the same call, and its p-value is checked; the
 # study moves to the m x 2 paper, which is about that routine.
 #
-# Usage (from the inner repo root, on an idle machine):
+# Usage (from the package root, on an idle machine):
 #   R CMD INSTALL --preclean --no-docs --library=<libdir> .
-#   FISHER_O2_LIB=<libdir> Rscript \
-#     analysis/scripts/benchmark_workspace_fallback.R
+#   ZZFISHER_LIB=<libdir> Rscript \
+#     dev/scripts/benchmark_workspace_fallback.R
 #
-# Output (in BENCH_OUT_DIR, default analysis/data/derived_data):
+# Output (in ZZFISHER_BENCH_OUT, default dev/scripts/results):
 #   manuscript_workspace_fallback.csv
 #   manuscript_workspace_fallback_session.txt
 
-source(file.path("analysis", "scripts", "rx2_bench_protocol.R"))
-tree_memo_c <- get("tree_memo_c", asNamespace("fisherexacttestrx2"))
-net_sweep_cpp <- get("net_sweep_cpp", asNamespace("fisherexacttestrx2"))
+here <- dirname(normalizePath(sub("^--file=", "",
+  grep("^--file=", commandArgs(FALSE), value = TRUE))))
+source(file.path(here, "rx2_bench_protocol.R"))
+tree_memo_c <- get("tree_memo_c", asNamespace("zzfisher"))
+net_sweep_cpp <- get("net_sweep_cpp", asNamespace("zzfisher"))
 
 set.seed(20260802)
 

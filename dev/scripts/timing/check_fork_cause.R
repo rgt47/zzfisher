@@ -20,14 +20,17 @@
 #   after   the worker forks a child that returns at once, then times
 #   child   the timing runs inside a freshly forked child
 #
-# usage (from the repository root):
-#   FISHER_O2_LIB=<lib> Rscript analysis/scripts/timing/check_fork_cause.R
-# Output: analysis/data/derived_data/fork_cause.csv
+# usage (from the package root):
+#   ZZFISHER_LIB=<libdir> Rscript \
+#     dev/scripts/timing/check_fork_cause.R
+# Output (in ZZFISHER_BENCH_OUT): fork_cause.csv
 
 suppressMessages(library(parallel))
-here <- dirname(normalizePath(sub('--file=', '',
-  grep('--file=', commandArgs(FALSE), value = TRUE))))
-src <- file.path(here, 'fork_touch.cpp')
+here <- dirname(dirname(normalizePath(sub('--file=', '',
+  grep('--file=', commandArgs(FALSE), value = TRUE)))))
+source(file.path(here, 'rx2_setup.R'))
+check_timing_env()
+src <- file.path(here, 'timing', 'fork_touch.cpp')
 cache <- file.path(tempdir(), 'forkbuild')
 Sys.setenv(PKG_CXXFLAGS = '-O2')
 Rcpp::sourceCpp(src, cacheDir = cache)   # compile once, here
@@ -79,8 +82,7 @@ for (rep in 1:7) for (k in seq_len(nrow(jobs))) for (cond in c('after', 'child')
 }
 stopCluster(w1)
 res <- do.call(rbind, res)
-out <- file.path(here, '..', '..', 'data', 'derived_data')
-write.csv(res, file.path(out, 'fork_cause.csv'), row.names = FALSE)
+write.csv(res, file.path(out_dir, 'fork_cause.csv'), row.names = FALSE)
 tab <- with(res, tapply(us, list(paste(what, bytes / 1e3, 'KB'), cond),
   stats::median))
 print(round(tab[, c('base', 'after', 'child')], 2))

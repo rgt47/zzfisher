@@ -1,8 +1,8 @@
 # benchmark_net_sweep.R
 #
 # Wrapper-stripped benchmark of the state-sweep kernel
-# .rx2_net_sweep_cpp against both the redesigned tree kernel
-# .rx2_tree_memo_c and raw FEXACT (the exact .Call that
+# .rx2_net_sweep_cpp against both a tree kernel
+# (ZZFISHER_TREE) and raw FEXACT (the exact .Call that
 # stats::fisher.test issues, with no R-level wrapper).
 #
 # Grid: equal row margins, m = 3..8, rho in {2, 3, 4, 5, 8, 10},
@@ -26,11 +26,12 @@
 #   ratio_vs_fexact = fexact_raw / sweep_raw
 #   ratio_vs_tree   = tree_raw   / sweep_raw
 #
-# Usage (from the inner repo root, on an idle machine):
+# Usage (from the package root, on an idle machine):
 #   R CMD INSTALL --preclean --no-docs --library=<libdir> .
-#   FISHER_O2_LIB=<libdir> Rscript analysis/scripts/benchmark_net_sweep.R
+#   ZZFISHER_LIB=<libdir> Rscript \
+#     dev/scripts/benchmark_net_sweep.R
 #
-# Output (in BENCH_OUT_DIR, default analysis/data/derived_data):
+# Output (in ZZFISHER_BENCH_OUT, default dev/scripts/results):
 #   net_sweep_benchmark.csv         cell summaries
 #   net_sweep_benchmark_tables.csv  one row per drawn table
 #   net_sweep_benchmark_session.txt machine, R, workspace, load
@@ -40,10 +41,11 @@
 # -O2 stats library; the protocol file refuses to run without an
 # installed build.
 
-source(file.path("analysis", "scripts", "rx2_bench_protocol.R"))
-ns <- asNamespace("fisherexacttestrx2")
+here <- dirname(normalizePath(sub("^--file=", "",
+  grep("^--file=", commandArgs(FALSE), value = TRUE))))
+source(file.path(here, "rx2_bench_protocol.R"))
+ns <- asNamespace("zzfisher")
 .rx2_net_sweep_cpp <- get(".rx2_net_sweep_cpp", ns)
-.rx2_tree_memo_c <- get(".rx2_tree_memo_c", ns)
 
 set.seed(20260411)
 
@@ -76,8 +78,10 @@ one_table <- function(dat) {
   if (any(colSums(dat) == 0)) {
     return(list(t = na, ws = NA_real_, reason = "zero_column"))
   }
+  # Integers for every routine: a double matrix would be converted
+  # inside the timed calls of the kernels but not of FEXACT.
+  storage.mode(dat) <- "integer"
   xi <- dat
-  storage.mode(xi) <- "integer"
   fx <- fexact_ws(xi)
   if (is.na(fx$p)) {
     return(list(t = na, ws = NA_real_, reason = "fexact_failed"))
@@ -86,13 +90,13 @@ one_table <- function(dat) {
   if (abs(fx$p - ps) > 1e-12) {
     return(list(t = na, ws = fx$ws, reason = "disagree"))
   }
-  if (!probe_ok(function() .rx2_tree_memo_c(dat), budget_s)) {
+  if (!probe_ok(function() tree_kernel(dat), budget_s)) {
     return(list(t = na, ws = fx$ws, reason = "timeout"))
   }
   ws <- fx$ws
-  probe <- bench_med(function() .rx2_tree_memo_c(dat), 1L)
+  probe <- bench_med(function() tree_kernel(dat), 1L)
   f_fexact <- function() fexact_raw(xi, ws)
-  f_tree <- function() .rx2_tree_memo_c(dat)
+  f_tree <- function() tree_kernel(dat)
   f_sweep <- function() .rx2_net_sweep_cpp(dat)
   # A fast tree is interleaved with the other two. A slow one gets
   # fewer replicates and is timed on its own; its time is far above

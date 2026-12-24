@@ -16,23 +16,19 @@
 #
 # Usage (an installed build is preferred but not required, since
 # correctness does not depend on optimization level):
-#   FISHER_O2_LIB=<libdir> Rscript \
-#     analysis/scripts/verify_rx2_exactness.R
+#   ZZFISHER_LIB=<libdir> Rscript \
+#     dev/scripts/verify_rx2_exactness.R
 #
-# Output: analysis/data/derived_data/rx2_exactness.csv
+# Output (in ZZFISHER_BENCH_OUT): rx2_exactness.csv
 
-o2_lib <- Sys.getenv("FISHER_O2_LIB")
-if (nzchar(o2_lib)) {
-  library(fisherexacttestrx2, lib.loc = o2_lib)
-} else {
-  suppressMessages(pkgload::load_all(".", quiet = TRUE))
-}
-ns <- asNamespace("fisherexacttestrx2")
+here <- dirname(normalizePath(sub("^--file=", "",
+  grep("^--file=", commandArgs(FALSE), value = TRUE))))
+source(file.path(here, "rx2_setup.R"))
+library(zzfisher, lib.loc = pkg_lib)
+ns <- asNamespace("zzfisher")
 sweep_k <- get(".rx2_net_sweep_cpp", ns)
 
 set.seed(20260810)
-out_dir <- "analysis/data/derived_data"
-dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 # fisher.test with escalating workspace, recording what it needed.
 oracle <- function(y) {

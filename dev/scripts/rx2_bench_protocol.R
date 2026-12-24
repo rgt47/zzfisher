@@ -1,8 +1,7 @@
 # rx2_bench_protocol.R
 #
-# Shared timing protocol for benchmark_net_sweep.R and
-# benchmark_sweep_extension.R, so that the two studies pooled in
-# the manuscripts cannot diverge again. Sourced, not run.
+# Shared timing protocol of the r x 2 benchmarks, so that studies
+# whose results are pooled are timed alike. Sourced, not run.
 #
 # 1. FEXACT workspace. FEXACT's fixed cost grows with its workspace
 #    argument (fexact.c sizes its key arrays from it and resets them
@@ -15,7 +14,7 @@
 #    process that has just forked and one that has not: timed in the
 #    parent just after a fork, FEXACT measured about 18 microseconds
 #    on small tables against about 4.5 without one (2026-11-24,
-#    analysis/scripts/rxc_tree_profile/t2x_protocol2.R); the kernels
+#    rxc_tree_profile/t2x_protocol2.R); the kernels
 #    were unaffected. All timings are therefore taken by bench_med()
 #    in one worker process (a PSOCK node) that never forks. The
 #    parent forks a child only as a probe: one untimed run of the
@@ -34,25 +33,26 @@
 # 4. Every dropped table is logged with its reason.
 #
 # Environment variables:
-#   FISHER_O2_LIB   R CMD INSTALL library (required)
+#   ZZFISHER_LIB, ZZFISHER_BENCH_OUT   see rx2_setup.R
+#   ZZFISHER_TREE   tree kernel to time: scan (default) or peak, the
+#                   one timed before 2026-12-23
 #   FEX_WORKSPACE   FEXACT workspace for timing (default 2e5)
-#   BENCH_OUT_DIR   output directory (default derived_data)
 #   BENCH_SMOKE     if 1, a tiny grid for checking the script only
 
-o2_lib <- Sys.getenv("FISHER_O2_LIB")
-if (!nzchar(o2_lib)) {
-  stop("Set FISHER_O2_LIB to an R CMD INSTALL library; ",
-       "load_all() builds are not valid for timing.")
-}
-library(fisherexacttestrx2, lib.loc = o2_lib)
+source(file.path(here, "rx2_setup.R"))
+check_timing_env()
+library(zzfisher, lib.loc = pkg_lib)
 suppressMessages({
   library(microbenchmark)
   library(parallel)
 })
 
 fex_workspace <- as.numeric(Sys.getenv("FEX_WORKSPACE", "2e5"))
-out_dir <- Sys.getenv("BENCH_OUT_DIR", "analysis/data/derived_data")
-dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
+tree_name <- match.arg(Sys.getenv("ZZFISHER_TREE", "scan"),
+                       c("scan", "peak"))
+tree_kernel <- get(c(scan = ".rx2_tree_scan_cpp",
+                     peak = ".rx2_tree_peak_c")[[tree_name]],
+                   asNamespace("zzfisher"))
 bench_smoke <- identical(Sys.getenv("BENCH_SMOKE"), "1")
 
 C_Fexact <- stats:::C_Fexact
@@ -80,12 +80,12 @@ fexact_ws <- function(xi) {
 timer <- makePSOCKcluster(1)
 invisible(clusterCall(timer, function(lib) {
   suppressMessages({
-    library(fisherexacttestrx2, lib.loc = lib)
+    library(zzfisher, lib.loc = lib)
     library(microbenchmark)
   })
   assign("C_Fexact", stats:::C_Fexact, envir = globalenv())
   NULL
-}, o2_lib))
+}, pkg_lib))
 timer_sent <- c("timer", "timer_sent", "C_Fexact")
 timer_sync <- function() {
   g <- globalenv()
@@ -170,6 +170,8 @@ write_session <- function(file) {
     paste("date:", format(Sys.time(), "%Y-%m-%d %H:%M %Z")),
     paste("R:", R.version.string),
     paste("platform:", R.version$platform),
+    paste("zzfisher:", packageVersion("zzfisher", pkg_lib)),
+    paste("tree kernel:", tree_name),
     paste("fexact workspace:", format(fex_workspace)),
     paste("load at start:", ld),
     paste("smoke:", bench_smoke)),

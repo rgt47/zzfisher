@@ -10,15 +10,18 @@
 # R itself, so it is the same code in both workers and serves as the
 # fixed reference.
 #
-# usage: LIB_O0=<lib> LIB_O2=<lib> Rscript check_build_flags.R <tag>
-#   (run from analysis/scripts/timing)
-# Output: analysis/data/derived_data/build_flags_<tag>.csv
+# usage (from the package root):
+#   LIB_O0=<lib> LIB_O2=<lib> Rscript \
+#     dev/scripts/timing/check_build_flags.R <tag>
+# Output (in ZZFISHER_BENCH_OUT): build_flags_<tag>.csv
 
 tag <- commandArgs(TRUE)[1]
 stopifnot(!is.na(tag), nzchar(Sys.getenv('LIB_O0')), nzchar(Sys.getenv('LIB_O2')))
 suppressMessages(library(parallel))
-here <- dirname(normalizePath(sub('--file=', '',
-  grep('--file=', commandArgs(FALSE), value = TRUE))))
+here <- dirname(dirname(normalizePath(sub('--file=', '',
+  grep('--file=', commandArgs(FALSE), value = TRUE)))))
+source(file.path(here, 'rx2_setup.R'))
+check_timing_env()
 set.seed(20261125)
 rand_m2 <- function(m, rho) {
   y <- vapply(rep(rho, m), function(r) sample.int(r + 1L, 1L) - 1L, 1L)
@@ -36,14 +39,14 @@ tabs <- lapply(tabs, function(x) { storage.mode(x) <- 'integer'; x })
 tabs <- tabs[sapply(tabs, function(x) all(colSums(x) > 0) && all(rowSums(x) > 0))]
 time_all <- function(cl, lib) {
   clusterCall(cl, function(lib, tabs) {
-    suppressMessages(library(fisherexacttestrx2, lib.loc = lib))
-    ns <- asNamespace('fisherexacttestrx2')
+    suppressMessages(library(zzfisher, lib.loc = lib))
+    ns <- asNamespace('zzfisher')
     cf <- stats:::C_Fexact
     k_fx <- function(x) .Call(cf, x, c(-1, 100, 0), 2e5, 30L)
     k_sweep <- get('.rx2_net_sweep_cpp', ns)
-    k_treec <- get('.rx2_tree_memo_c', ns)
-    k_v5 <- get('.rxc_net_bound2_cpp', ns)
-    k_dp <- get('.rxc_tree_dp_cpp', ns)
+    k_treec <- get('.rx2_tree_peak_c', ns)
+    k_v5 <- get('.rxc_net_tree_cpp', ns)
+    k_dp <- get('.rxc_tree_twocol_cpp', ns)
     out <- list()
     for (nm in names(tabs)) {
       x <- tabs[[nm]]
@@ -71,8 +74,7 @@ for (opt in c('O0', 'O2')) {
 }
 res <- do.call(rbind, res)
 res$tag <- tag
-out <- file.path(here, '..', '..', 'data', 'derived_data')
-write.csv(res, file.path(out, sprintf('build_flags_%s.csv', tag)),
+write.csv(res, file.path(out_dir, sprintf('build_flags_%s.csv', tag)),
   row.names = FALSE)
 w <- reshape(res[, c('table', 'routine', 'build', 'us')],
   idvar = c('table', 'routine'), timevar = 'build', direction = 'wide')
