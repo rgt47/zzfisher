@@ -31,6 +31,12 @@ protocol. `ZZFISHER_TREE` chooses the tree kernel (`scan` or `peak`) in
 `benchmark_workspace_fallback.R`. On macOS,
 start the timing scripts with `env -u MallocSpaceEfficient`.
 
+## Python reference
+
+`python/net_scan.py` is Fisher's exact test for r x 2 tables in integer
+arithmetic, in under 30 code lines. It is slow but exact, and shares no
+code with the package. `python/test_net_scan.py` tests it.
+
 ## Contents
 
 - `scripts/`: the workspace's `analysis/scripts`, in the same layout:

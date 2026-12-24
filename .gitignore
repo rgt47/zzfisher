@@ -19,3 +19,4 @@ CLAUDE.md
 /docs/
 inst/benchmarks/rxc/results/
 dev/scripts/results/
+__pycache__/
