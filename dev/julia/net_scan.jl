@@ -7,7 +7,8 @@
 #
 # x: matrix of counts with two columns. With T = BigInt, the default, all
 # arithmetic is on integers and only the final division rounds. With
-# T = Float64 it is faster, but rounds, and overflows on large tables.
+# T = Float64 it is faster but rounds, and it stops with an error on
+# tables too large for it (a total above about 1000).
 #
 #   net_scan([3 1; 0 6; 5 2])
 #   net_scan([3 1; 0 6; 5 2], Float64)
@@ -16,9 +17,11 @@ function net_scan(x, T = BigInt)
   r, m, c = vec(sum(x, dims = 2)), size(x, 1), sum(x[:, 1])
   left = [sum(r[k:end]) for k in 1:m+1]
   choose(n, y) = T(binomial(big(n), y))
+  all = choose(left[1], c)
   g = [[choose(n, y) for y in 0:n] for n in r]
   t = prod(g[k][x[k, 1] + 1] for k in 1:m)
   t += t * 345254 ÷ 10^12
+  isfinite(all) && isfinite(t) || error("table too large for $T; use BigInt")
   child(k, a) = max(0, a - left[k + 1]):min(r[k], a)
   hi, lo = [ones(T, m + 1, c + 1) for _ in 1:2]
   for k in m:-1:1, a in 0:min(c, left[k])
@@ -38,5 +41,5 @@ function net_scan(x, T = BigInt)
     end
     states = new
   end
-  Float64(total / choose(left[1], c))
+  Float64(total / all)
 end

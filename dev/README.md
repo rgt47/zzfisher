@@ -49,9 +49,9 @@ them.
 
 ## Julia version
 
-`julia/net_scan.jl` (28 code lines) follows `python/net_scan.py`. It
+`julia/net_scan.jl` (30 code lines) follows `python/net_scan.py`. It
 uses integers by default and `Float64` on request, which is faster but
-can overflow on large tables. `julia/test_net_scan.jl` tests it.
+refuses tables with a total above about 1000. `julia/test_net_scan.jl` tests it.
 
 ## Contents
 

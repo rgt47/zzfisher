@@ -5,6 +5,11 @@
 # of every partial table. A partial table is added with all its
 # completions, dropped, or followed further.
 #
+# Limit: the products of probabilities underflow when that of the
+# observed table is below about 1e-308. This happens on tables with
+# several hundred rows, and the result is then wrong without a warning.
+# exact_test() checks for this.
+#
 # x: matrix of counts with two columns. Returns the two-sided p-value.
 # The C++ version is src/rx2_tree_scan.cpp.
 

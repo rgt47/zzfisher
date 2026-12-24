@@ -4,6 +4,11 @@
 # remaining problem and the same product, to 1e-12, are merged into one
 # with a weight, so far fewer are extended on larger tables.
 #
+# Limit: the products of probabilities underflow when that of the
+# observed table is below about 1e-308. This happens on tables with
+# several hundred rows, and the result is then wrong without a warning.
+# exact_test() checks for this.
+#
 # x: matrix of counts with two columns. Returns the two-sided p-value.
 # src/rx2_net_sweep.cpp uses the same idea in C++, and
 # dev/python/net_scan.py is a version in integer arithmetic.
