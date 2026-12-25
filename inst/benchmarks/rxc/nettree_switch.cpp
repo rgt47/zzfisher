@@ -8,6 +8,11 @@
 // runs class by class. With all three true the code path is
 // net_tree's. Everything else is unchanged.
 //
+// 2026-12-24: orient = false always builds the states from the shorter
+// margin (orientation_time.R). With stats = true it also returns the number of complete
+// fills passed to classification, for tree_steps_counts.R. The timings
+// of 2026-12-24 were made before this counter was added.
+//
 // 2026-12-18: brought up to date with src (insertion cap INSERT_MAX
 // and the orientation rule in margins()); the copy before that is
 // nettree_switch_v1.cpp, used by tree_steps_2x18.R.
@@ -172,6 +177,7 @@ class BoundNetwork2 {
                 const IntegerMatrix& dat, bool settle, bool finish, bool insert = true)
       : settle_(settle), finish_(finish), insert_(insert), built_(cols.size(), 0), reached_(cols.size(), 0),
         classes_(cols.size(), 0), carried_(cols.size(), 0),
+        fills_(cols.size(), 0),
         rows_(rows), cols_(cols), m_((int)rows.size()),
         c_((int)cols.size()) {
     // the fixed per-row arrays and the 64-bit state key both need this
@@ -229,6 +235,7 @@ class BoundNetwork2 {
           continue;
         }
         for_each_fill(state, col, cl, [&](double w, double mult) {
+          fills_[col] += 1;
           for (int r = 0; r < m_; ++r) child_[r] = state[r] - y_[r];
           // Finish off: the last column is forced, so its future is
           // exact and every class is added or dropped on arrival, with
@@ -260,6 +267,8 @@ class BoundNetwork2 {
   // Per layer: states built and reached, classes after merging, and
   // classes carried into the layer.
   std::vector<double> built_, reached_, classes_, carried_;
+  // Complete fills of each column passed to classification.
+  std::vector<double> fills_;
 
  private:
   const std::vector<int>& rows_;   // ascending
@@ -624,7 +633,7 @@ int key_bits(const std::vector<int>& v) {
 }
 
 bool margins(const IntegerMatrix& dat, std::vector<int>& rows,
-             std::vector<int>& cols) {
+             std::vector<int>& cols, bool orient) {
   int64_t n = 0;
   for (int i = 0; i < dat.nrow(); ++i) {
     int64_t s = 0;
@@ -649,7 +658,7 @@ bool margins(const IntegerMatrix& dat, std::vector<int>& rows,
   const int gap = (int)(cols.size() - rows.size());
   int repeats = 0;
   for (size_t j = 1; j < cols.size(); ++j) repeats += cols[j] == cols[j - 1];
-  if (gap >= 1 && gap <= 3 && repeats >= 3 &&
+  if (orient && gap >= 1 && gap <= 3 && repeats >= 3 &&
       cols.size() <= (size_t)MAX_ROWS &&
       key_bits(cols) * (int)cols.size() <= 64)
     std::swap(rows, cols);
@@ -664,9 +673,9 @@ bool margins(const IntegerMatrix& dat, std::vector<int>& rows,
 // [[Rcpp::export(rng = false)]]
 SEXP nettree_switch(IntegerMatrix dat, bool settle = true,
                     bool finish = true, bool stats = false,
-                    bool insert = true) {
+                    bool insert = true, bool orient = true) {
   std::vector<int> rows, cols;
-  if (!margins(dat, rows, cols))
+  if (!margins(dat, rows, cols, orient))
     return stats ? (SEXP)List::create(_["p"] = 1.0) : wrap(1.0);
   BoundNetwork2 net(rows, cols, dat, settle, finish, insert);
   const double p = net.p_value();
@@ -674,5 +683,6 @@ SEXP nettree_switch(IntegerMatrix dat, bool settle = true,
   return List::create(_["p"] = p,
     _["layers"] = DataFrame::create(
       _["built"] = net.built_, _["reached"] = net.reached_,
-      _["classes"] = net.classes_, _["carried"] = net.carried_));
+      _["classes"] = net.classes_, _["carried"] = net.carried_,
+      _["fills"] = net.fills_));
 }

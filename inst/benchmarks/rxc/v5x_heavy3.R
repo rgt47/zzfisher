@@ -6,8 +6,10 @@
 ## v5x_cand3.cpp, which predate the C++ review of
 ## docs/rxc_net_bound2_cpp_review_2026-11-24.md and differ from the
 ## src/ files; it was replaced on 2026-12-18.) For each table the three routines are timed in a random order,
-## five times each, and the median is kept. Reference p: FEXACT, or the
-## network sweep kernel where FEXACT fails with an integer overflow.
+## five times each, and the median is kept. Reference p: the exact
+## network kernel (.rxc_net_exact_cpp), or net_only where that kernel
+## exceeds its storage limit (column ref_by). A table counts as failed for
+## FEXACT if it stops with an error or returns a wrong p-value.
 ##
 ## Added 2026-12-17 for paper 08, which reports
 ## the ratio net_tree / net_only on these tables.
@@ -30,14 +32,7 @@ netonly <- function(x) .rxc_net_only_cpp(x)
 nettree <- function(x) .rxc_net_tree_cpp(x)
 source(file.path(here, 'v5x_tables.R'))
 C_Fexact <- stats:::C_Fexact
-fx <- function(x) {
-  for (ws in c(2e5, 2e6, 2e7, 2e8)) {
-    p <- tryCatch(.Call(C_Fexact, x, c(-1, 100, 0), ws, 30L),
-      error = function(e) NA)
-    if (!is.na(p)) return(c(p = p, ws = ws))
-  }
-  c(p = NA, ws = NA)
-}
+source(file.path(here, 'fexact_status.R'))
 specs <- list(list('free', 7, 6, 32), list('free', 8, 5, 34),
   list('free', 6, 6, 40), list('tied', 7, 6, 6), list('tied', 8, 5, 6),
   list('tied', 6, 7, 7), list('free', 6, 6, 60), list('free', 7, 7, 50),
@@ -60,13 +55,15 @@ el <- function(g) system.time(g())[['elapsed']]
 res <- list()
 for (tb in tables) {
   x <- tb$x
-  f <- fx(x)
-  ref <- if (is.na(f[['p']])) sweep(x) else f[['p']]
+  ref <- tryCatch(sweep(x), error = function(e) NA)
+  ref_by <- if (is.na(ref)) 'net_only' else 'net_exact'
+  if (is.na(ref)) ref <- netonly(x)
+  f <- fexact_status(x, ref)
   p_net <- netonly(x); p_nt <- nettree(x)
   stopifnot(abs(p_net - ref) < 1e-10, abs(p_nt - ref) < 1e-10)
   rt <- list(
-    fexact = if (is.na(f[['ws']])) NULL else
-      function() .Call(C_Fexact, x, c(-1, 100, 0), f[['ws']], 30L),
+    fexact = if (is.na(f$ws)) NULL else
+      function() .Call(C_Fexact, x, c(-1, 100, 0), f$ws, 30L),
     netonly = function() netonly(x),
     nettree = function() nettree(x))
   rt <- rt[!vapply(rt, is.null, logical(1))]
@@ -74,7 +71,8 @@ for (tb in tables) {
   for (rep in 1:5) for (k in sample(names(rt)))
     tm[[k]] <- c(tm[[k]], el(rt[[k]]))
   res[[length(res) + 1L]] <- data.frame(spec = tb$spec, n = sum(x),
-    fexact_failed = is.na(f[['p']]), p = ref,
+    fexact_failed = is.na(f$ws), fexact_wrong = f$wrong, p_fexact = f$p,
+    p = ref, ref_by = ref_by,
     rel_nt_net = abs(p_nt - p_net) / p_net,
     s_fexact = if (is.null(tm$fexact)) NA else median(tm$fexact),
     s_netonly = median(tm$netonly), s_nettree = median(tm$nettree))

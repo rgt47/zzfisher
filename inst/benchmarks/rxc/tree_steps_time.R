@@ -50,11 +50,7 @@ md5 <- unname(tools::md5sum(file.path(src, c('rxc_net_tree.cpp',
 source(file.path(here, 'v5x_tables.R'))
 C_Fexact <- stats:::C_Fexact
 fx <- function(x, ws) .Call(C_Fexact, x, c(-1, 100, 0), ws, 30L)
-ws_of <- function(x) {
-  for (ws in c(2e5, 2e6, 2e7, 2e8)) if (!is.na(tryCatch(fx(x, ws),
-    error = function(e) NA))) return(ws)
-  NA
-}
+source(file.path(here, 'fexact_status.R'))
 k_both <- function(x) nettree_switch(x, TRUE, TRUE)
 k_nosettle <- function(x) nettree_switch(x, FALSE, TRUE)
 k_nofinish <- function(x) nettree_switch(x, TRUE, FALSE)
@@ -112,14 +108,17 @@ all <- c(cls, grid, wide, heavy, real)
 set_of <- c(rep('classical', length(cls)), rep('grid', length(grid)),
   rep('wide', length(wide)), rep('heavy', length(heavy)),
   rep('real', length(real)))
-cat('load at start:', system2('sysctl', c('-n', 'vm.loadavg'), stdout = TRUE), '\n')
+load_now <- function() {
+  if (file.exists('/proc/loadavg')) return(readLines('/proc/loadavg'))
+  system2('sysctl', c('-n', 'vm.loadavg'), stdout = TRUE)
+}
+cat('load at start:', load_now(), '\n')
 
 set.seed(20261218L)
 res <- list()
 for (t in seq_along(all)) {
   nm <- names(all)[t]
   x <- as_int(all[[nm]])
-  ws <- ws_of(x)
   once <- c(); p <- c()
   for (k in kern) {
     f <- get(paste0('k_', k))
@@ -128,6 +127,8 @@ for (t in seq_along(all)) {
   ref <- p[['both']]
   stopifnot(abs(p[['src']] - ref) / ref < 1e-13)
   rel <- max(abs(p - ref) / ref)
+  fs <- fexact_status(x, ref)
+  ws <- fs$ws
   rel_fx <- if (is.na(ws)) NA else abs(fx(x, ws) - ref) / ref
   stopifnot(rel < 1e-9, is.na(rel_fx) || rel_fx < 1e-8)
   ex <- lapply(kern, function(k) call(paste0('k_', k), quote(x)))
@@ -140,7 +141,8 @@ for (t in seq_along(all)) {
   med <- tapply(mb$time, mb$expr, median) / 1e3
   row <- data.frame(set = set_of[t], table = nm, m = nrow(x), c = ncol(x),
     n = sum(x), short = min(dim(x)), flipped = flips(x), p = ref, rel_ours = rel,
-    rel_fexact = rel_fx, fexact = if (is.na(ws)) NA else med[['fexact']])
+    rel_fexact = rel_fx, fexact_wrong = fs$wrong, p_fexact = fs$p,
+    fexact = if (is.na(ws)) NA else med[['fexact']])
   for (k in kern) row[[k]] <- med[[k]]
   row$md5_v5 <- md5[1]; row$md5_lean <- md5[2]
   res[[nm]] <- row
@@ -148,7 +150,7 @@ for (t in seq_along(all)) {
 res <- do.call(rbind, res)
 rownames(res) <- NULL
 write.csv(res, file.path(out, 'tree_steps_time.csv'), row.names = FALSE)
-cat('load at end:', system2('sysctl', c('-n', 'vm.loadavg'), stdout = TRUE), '\n')
+cat('load at end:', load_now(), '\n')
 cat(sprintf('src / both: median %.3f [%.2f, %.2f]\n', median(res$src / res$both),
   min(res$src / res$both), max(res$src / res$both)))
 for (s in unique(res$set)) {
